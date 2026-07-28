@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cold-room-calculator
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - ODOO_URL=${ODOO_URL:-https://coldco-uk.odoo.com}
+      - ODOO_DATABASE=${ODOO_DATABASE:-coldco_prod}
+      - ODOO_USERNAME=${ODOO_USERNAME:-sales@coldco.com}
+      - ODOO_PASSWORD=${ODOO_PASSWORD:-secret-apiKey-12345}
+    volumes:
+      # Mount the prisma directory to persist the dev.json database file on the host
+      - ./prisma:/app/prisma

@@ -1,0 +1,65 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("user") // "user" | "admin"
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  odooId      Int?     @unique
+  name        String
+  category    String
+  sku         String   @unique
+  price       Float
+  currency    String   @default("GBP")
+  imageUrl    String?
+  hsCode      String?
+  createdAt   DateTime @default(now())
+}
+
+model Country {
+  id                String   @id @default(uuid())
+  code              String   @unique // e.g. "CN", "IT"
+  name              String
+  flag              String?
+  hasTradeAgreement Boolean  @default(false)
+  defaultDutyRate   Float    @default(0.0)
+  defaultVatRate    Float    @default(20.0)
+}
+
+model Calculation {
+  id              String   @id @default(uuid())
+  userId          String?
+  productType     String
+  dimensions      String?  // JSON stringified dimensions (length, width, height)
+  countryCode     String
+  incoterm        String
+  shippingMode    String
+  productValue    Float
+  currency        String
+  freightCost     Float
+  insuranceCost   Float
+  dutyCost        Float
+  vatCost         Float
+  otherCharges    Float
+  totalLandedCost Float
+  createdAt       DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+}

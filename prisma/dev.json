@@ -1,0 +1,270 @@
+{
+  "users": [
+    {
+      "id": "u1",
+      "email": "admin@coldco.com",
+      "password": "admin",
+      "name": "ColdCo Admin",
+      "role": "admin",
+      "createdAt": "2026-07-28T08:04:37.608Z"
+    }
+  ],
+  "products": [],
+  "countries": [
+    {
+      "id": "CNT_0001",
+      "code": "GB",
+      "name": "United Kingdom",
+      "flag": "🇬🇧",
+      "hasTradeAgreement": true,
+      "defaultDutyRate": 0,
+      "defaultVatRate": 20
+    },
+    {
+      "id": "CNT_0003",
+      "code": "DE",
+      "name": "Germany",
+      "flag": "🇩🇪",
+      "hasTradeAgreement": true,
+      "defaultDutyRate": 2.5,
+      "defaultVatRate": 20
+    },
+    {
+      "id": "jfopp2cjwngtf7swe4fk7m",
+      "code": "IT",
+      "name": "Italy",
+      "flag": "🇮🇹",
+      "hasTradeAgreement": false,
+      "defaultDutyRate": 2.5,
+      "defaultVatRate": 20
+    }
+  ],
+  "calculations": [
+    {
+      "id": "CALC-0001",
+      "productType": "Cold Room",
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":100,\"doorType\":\"Hinged\",\"temperature\":2,\"floorType\":\"Standard Concrete\"}",
+      "countryCode": "GB",
+      "incoterm": "CIF",
+      "shippingMode": "Sea",
+      "productValue": 5000,
+      "currency": "GBP",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "dutyCost": 0,
+      "vatCost": 1080,
+      "otherCharges": 370,
+      "totalLandedCost": 7800,
+      "createdAt": "2026-07-27T15:27:10.271Z"
+    },
+    {
+      "id": "CALC-0002",
+      "productType": "Freezer Room",
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":80,\"doorType\":\"Hinged\",\"temperature\":0,\"floorType\":\"Standard Concrete\"}",
+      "countryCode": "GB",
+      "incoterm": "DAP",
+      "shippingMode": "Sea",
+      "productValue": 6500,
+      "currency": "GBP",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "dutyCost": 0,
+      "vatCost": 1350,
+      "otherCharges": 370,
+      "totalLandedCost": 9570,
+      "createdAt": "2026-07-27T15:32:22.982Z"
+    },
+    {
+      "id": "CALC-0003",
+      "productType": "Cold Room",
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":100,\"doorType\":\"Hinged\",\"temperature\":2,\"floorType\":\"Standard Concrete\"}",
+      "countryCode": "GB",
+      "incoterm": "CIF",
+      "shippingMode": "Sea",
+      "productValue": 5000,
+      "currency": "GBP",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "dutyCost": 0,
+      "vatCost": 1080,
+      "otherCharges": 370,
+      "totalLandedCost": 7800,
+      "createdAt": "2026-07-27T16:04:40.722Z"
+    },
+    {
+      "id": "CALC-0004",
+      "productType": "Cold Room",
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":100,\"doorType\":\"Hinged\",\"temperature\":2,\"floorType\":\"Standard Concrete\"}",
+      "countryCode": "GB",
+      "incoterm": "CIF",
+      "shippingMode": "Sea",
+      "productValue": 5000,
+      "currency": "GBP",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "dutyCost": 0,
+      "vatCost": 1080,
+      "otherCharges": 370,
+      "totalLandedCost": 7800,
+      "createdAt": "2026-07-27T16:07:44.260Z"
+    },
+    {
+      "id": "CALC-0005",
+      "productType": "Cold Room",
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":100,\"doorType\":\"Hinged\",\"temperature\":2,\"floorType\":\"Standard Concrete\"}",
+      "countryCode": "GB",
+      "incoterm": "CIF",
+      "shippingMode": "Sea",
+      "productValue": 5000,
+      "currency": "GBP",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "dutyCost": 0,
+      "vatCost": 1080,
+      "otherCharges": 370,
+      "totalLandedCost": 7800,
+      "createdAt": "2026-07-27T16:14:45.384Z"
+    },
+    {
+      "id": "CALC-0006",
+      "productType": "Cold Room",
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":80,\"doorType\":\"Hinged\",\"temperature\":2,\"floorType\":\"Standard Concrete\"}",
+      "countryCode": "GB",
+      "incoterm": "CIF",
+      "shippingMode": "Sea",
+      "productValue": 5000,
+      "currency": "GBP",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "dutyCost": 0,
+      "vatCost": 1080,
+      "otherCharges": 370,
+      "totalLandedCost": 7800,
+      "createdAt": "2026-07-28T08:11:05.700Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "a1",
+      "action": "LOGS_CLEARED",
+      "details": "Audit logs cleared by admin",
+      "createdAt": "2026-07-28T08:04:37.609Z"
+    },
+    {
+      "id": "gvmokg9l7sdak0oy5e2ys",
+      "action": "COUNTRY_DELETE",
+      "details": "Deleted import country ID: CNT_0002",
+      "createdAt": "2026-07-28T08:06:18.517Z"
+    },
+    {
+      "id": "l2bntpfac54p8z2qc577f",
+      "action": "COUNTRY_CREATE",
+      "details": "Added new import country: Italy ((IT))",
+      "createdAt": "2026-07-28T08:07:07.949Z"
+    },
+    {
+      "id": "sb5c7shvat86b9davjl0n",
+      "action": "COUNTRY_UPDATE",
+      "details": "Updated import country: Italy (IT)",
+      "createdAt": "2026-07-28T08:07:19.324Z"
+    },
+    {
+      "id": "ultz0heii1i5kcf03xh21",
+      "action": "COUNTRY_UPDATE",
+      "details": "Updated import country: Italy (IT)",
+      "createdAt": "2026-07-28T08:07:28.387Z"
+    },
+    {
+      "id": "pvh4tlxmmvdr74flzt6w7",
+      "action": "COUNTRY_UPDATE",
+      "details": "Updated import country: Italy (IT)",
+      "createdAt": "2026-07-28T08:07:42.786Z"
+    },
+    {
+      "id": "fg7qwhnnf4or17isp2cxl",
+      "action": "COUNTRY_UPDATE",
+      "details": "Updated import country: Italy (IT)",
+      "createdAt": "2026-07-28T08:07:48.458Z"
+    },
+    {
+      "id": "oct0gaqifbochgy8v9mose",
+      "action": "ODOO_PRODUCT_SYNC",
+      "details": "Triggered product catalog synchronization with Odoo ERP.",
+      "createdAt": "2026-07-28T08:07:58.297Z"
+    },
+    {
+      "id": "212p0fqgm5jo81ei95eo",
+      "action": "ODOO_SYNC_SUCCESS",
+      "details": "Synchronized 7 products from Odoo: 2 Packages, 1 Panels group, 2 Doors, 2 Equipment parts.",
+      "createdAt": "2026-07-28T08:07:58.298Z"
+    },
+    {
+      "id": "8la6u2c3nrty0vptbshofe",
+      "action": "CALCULATION_SAVE",
+      "details": "Saved new landed cost calculation for Cold Room from country GB. Total cost: £7,800",
+      "createdAt": "2026-07-28T08:11:05.707Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat1",
+      "odooId": 201,
+      "name": "Cold Rooms",
+      "code": "COLD_ROOMS"
+    },
+    {
+      "id": "cat2",
+      "odooId": 202,
+      "name": "Freezer Rooms",
+      "code": "FREEZER_ROOMS"
+    },
+    {
+      "id": "cat3",
+      "odooId": 203,
+      "name": "Panels",
+      "code": "PANELS"
+    },
+    {
+      "id": "cat4",
+      "odooId": 204,
+      "name": "Refrigeration Doors",
+      "code": "DOORS"
+    },
+    {
+      "id": "cat5",
+      "odooId": 205,
+      "name": "Equipment Parts",
+      "code": "EQUIPMENT"
+    }
+  ],
+  "currencies": [
+    {
+      "id": "cur1",
+      "code": "GBP",
+      "rate": 1
+    },
+    {
+      "id": "cur2",
+      "code": "EUR",
+      "rate": 0.85
+    },
+    {
+      "id": "cur3",
+      "code": "USD",
+      "rate": 0.78
+    },
+    {
+      "id": "cur4",
+      "code": "CNY",
+      "rate": 0.11
+    }
+  ],
+  "customers": [],
+  "quotes": [],
+  "quoteItems": [],
+  "syncLogs": [],
+  "queueJobs": [],
+  "commodityCodes": [],
+  "dutyRates": [],
+  "vatRates": []
+}
