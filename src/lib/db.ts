@@ -187,14 +187,47 @@ interface DatabaseSchema {
   calculations: Calculation[];
 }
 
-// Generate Enterprise IDs
+// Generate Enterprise Sequential IDs (e.g., CAL-2026-0001, CAL-2026-0002)
 export const generateReferenceId = (prefix: string): string => {
-  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  let result = '';
-  for (let i = 0; i < 8; i++) {
-    result += chars[Math.floor(Math.random() * chars.length)];
+  const year = new Date().getFullYear();
+  const dbData = readDB();
+
+  let maxNum = 0;
+  if (prefix === 'CAL') {
+    const list = dbData.calculations || [];
+    for (const c of list) {
+      const ref = c.reference || c.id || '';
+      const numMatch = ref.match(/(\d+)/g);
+      if (numMatch && numMatch.length > 0) {
+        const lastNum = parseInt(numMatch[numMatch.length - 1], 10);
+        if (!isNaN(lastNum) && lastNum < 999999) {
+          maxNum = Math.max(maxNum, lastNum);
+        }
+      }
+    }
+  } else if (prefix === 'QTE') {
+    const list = dbData.quotes || [];
+    for (const q of list) {
+      const numMatch = (q.id || '').match(/(\d+)/g);
+      if (numMatch && numMatch.length > 0) {
+        const lastNum = parseInt(numMatch[numMatch.length - 1], 10);
+        if (!isNaN(lastNum) && lastNum < 999999) maxNum = Math.max(maxNum, lastNum);
+      }
+    }
+  } else if (prefix === 'CUS') {
+    const list = dbData.customers || [];
+    for (const c of list) {
+      const numMatch = (c.id || '').match(/(\d+)/g);
+      if (numMatch && numMatch.length > 0) {
+        const lastNum = parseInt(numMatch[numMatch.length - 1], 10);
+        if (!isNaN(lastNum) && lastNum < 999999) maxNum = Math.max(maxNum, lastNum);
+      }
+    }
   }
-  return `${prefix}_${result}`;
+
+  const nextSeq = maxNum + 1;
+  const formattedSeq = String(nextSeq).padStart(4, '0');
+  return `${prefix}-${year}-${formattedSeq}`;
 };
 
 // Initialize Prisma

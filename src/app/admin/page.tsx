@@ -514,30 +514,33 @@ export default function AdminPage() {
     <div className="flex-1 flex flex-col min-h-screen bg-[#FAFAFA] pb-24 md:pb-8">
       <Navbar />
 
-      <main className="flex-1 container mx-auto max-w-[1024px] px-6 pt-12">
+      <main className="flex-1 container mx-auto max-w-[1024px] px-4 sm:px-6 pt-6 sm:pt-10">
         {/* Admin Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#145E36]/5 text-[#145E36]">
+        <div className="bg-white/80 backdrop-blur-xl border border-slate-200/80 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm mb-6 sm:mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#145E36]/10 text-[#145E36] border border-[#145E36]/20 shrink-0">
               <Shield className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-[22px] font-bold text-[#1E293B] tracking-tight">Enterprise Admin Console</h1>
-              <p className="text-[13px] text-[#64748B]">Odoo SaaS v19 standard sync engine, caching controls and data pipeline.</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Enterprise Admin Console</h1>
+                <span className="text-[10px] uppercase font-bold text-[#145E36] bg-[#145E36]/10 border border-[#145E36]/20 px-2 py-0.5 rounded-md">Live</span>
+              </div>
+              <p className="text-[12.5px] text-slate-500 mt-0.5">Odoo SaaS v19 standard sync engine, caching controls & data pipeline</p>
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
             {activeTab === 'calculations' && (
-              <Button onClick={exportCalculationsToCSV} variant="secondary" className="h-10">
+              <Button onClick={exportCalculationsToCSV} variant="secondary" className="h-11 px-4 text-xs sm:text-[13px] font-semibold w-full sm:w-auto whitespace-nowrap justify-center">
                 <Download className="h-4 w-4" />
-                Export to CSV
+                Export CSV
               </Button>
             )}
             <Button
               onClick={handleSyncOdoo}
               disabled={syncing}
-              className="h-10 bg-[#145E36] hover:bg-[#0E4226]"
+              className="h-11 px-5 text-xs sm:text-[13.5px] font-semibold bg-gradient-to-r from-[#145E36] to-[#0E4226] hover:from-[#114F2E] hover:to-[#0A331D] text-white shadow-md shadow-[#145E36]/20 rounded-xl w-full sm:w-auto justify-center whitespace-nowrap"
             >
               <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
               {syncing ? 'Syncing...' : 'Sync Odoo Catalog'}
@@ -546,7 +549,7 @@ export default function AdminPage() {
         </div>
 
         {/* Tab Selection */}
-        <div className="flex gap-2 border-b border-[#E5E7EB] pb-4 mb-6 overflow-x-auto scrollbar-none whitespace-nowrap">
+        <div className="bg-slate-200/50 p-1.5 rounded-2xl border border-slate-200/80 mb-6 flex items-center gap-1.5 overflow-x-auto scrollbar-none max-w-full">
           {[
             { id: 'analytics', name: 'Analytics', icon: Activity },
             { id: 'calculations', name: 'Saved Estimates', icon: Calculator },
@@ -557,6 +560,7 @@ export default function AdminPage() {
             { id: 'countries', name: 'Countries', icon: Globe },
             { id: 'users', name: 'Users', icon: User },
           ].map((tab) => {
+            const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
               <button
@@ -565,13 +569,14 @@ export default function AdminPage() {
                   setActiveTab(tab.id as any);
                   setSelectedCalcRef(null);
                 }}
-                className={`rounded-lg px-4 py-2 text-[13px] font-semibold border transition ${
+                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-[13px] font-semibold transition shrink-0 cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#145E36]/5 text-[#145E36] border-[#145E36]/10'
-                    : 'text-[#64748B] border-transparent hover:text-[#1E293B] hover:bg-[#F5F7F8]'
+                    ? 'bg-white text-[#145E36] shadow-sm border border-slate-200/60'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 border border-transparent'
                 }`}
               >
-                {tab.name}
+                <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-[#145E36]' : 'text-slate-400'}`} />
+                <span>{tab.name}</span>
               </button>
             );
           })}
@@ -764,20 +769,20 @@ export default function AdminPage() {
               return (
                 <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-sm">
                   {/* Filters Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                    <h3 className="text-[14px] font-bold text-[#1E293B] uppercase tracking-wider">Landed Cost Calculations Database</h3>
-                    <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <h3 className="text-xs sm:text-[14px] font-bold text-slate-900 uppercase tracking-wider">Landed Cost Calculations Database</h3>
+                    <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5 w-full sm:w-auto">
                       <input
                         type="text"
                         placeholder="Search reference, name..."
                         value={calcSearchQuery}
                         onChange={(e) => setCalcSearchQuery(e.target.value)}
-                        className="premium-input bg-white h-9 text-xs w-48"
+                        className="w-full sm:w-48 h-10 px-3 text-xs bg-white font-medium border border-slate-200 rounded-xl shadow-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#145E36] focus:ring-1 focus:ring-[#145E36]"
                       />
                       <select
                         value={calcFilterCountry}
                         onChange={(e) => setCalcFilterCountry(e.target.value)}
-                        className="premium-input bg-white h-9 text-xs w-36 cursor-pointer"
+                        className="w-full sm:w-36 h-10 px-3 text-xs bg-white font-medium border border-slate-200 rounded-xl shadow-xs text-slate-800 focus:outline-none focus:border-[#145E36] focus:ring-1 focus:ring-[#145E36] cursor-pointer"
                       >
                         <option value="">All Countries</option>
                         {countries.map(c => <option key={c.id} value={c.code}>{c.name}</option>)}
@@ -785,7 +790,7 @@ export default function AdminPage() {
                       <select
                         value={calcFilterStatus}
                         onChange={(e) => setCalcFilterStatus(e.target.value)}
-                        className="premium-input bg-white h-9 text-xs w-36 cursor-pointer"
+                        className="w-full sm:w-36 h-10 px-3 text-xs bg-white font-medium border border-slate-200 rounded-xl shadow-xs text-slate-800 focus:outline-none focus:border-[#145E36] focus:ring-1 focus:ring-[#145E36] cursor-pointer"
                       >
                         <option value="">All Statuses</option>
                         <option value="draft">Draft</option>
@@ -883,7 +888,7 @@ export default function AdminPage() {
                   {/* Calculations - Mobile Responsive Cards */}
                   <div className="block lg:hidden space-y-4">
                     {uniqueReferences.length === 0 ? (
-                      <p className="text-center py-8 text-[#64748B] text-xs bg-[#F5F7F8]/40 rounded-xl">No calculation records match the criteria.</p>
+                      <p className="text-center py-8 text-slate-500 text-xs bg-slate-50 rounded-2xl border border-slate-100">No calculation records match the criteria.</p>
                     ) : (
                       uniqueReferences.map((ref) => {
                         const refCalcs = filteredCalcs.filter(c => c.reference === ref);
@@ -893,18 +898,18 @@ export default function AdminPage() {
                         const totalVersions = sortedRefCalcs.length;
 
                         return (
-                          <div key={latest.id} className="bg-white border border-[#E5E7EB] rounded-xl p-4 shadow-sm space-y-3">
-                            <div className="flex justify-between items-start">
+                          <div key={latest.id} className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
+                            <div className="flex justify-between items-start gap-2">
                               <div>
                                 <span className="text-xs font-mono font-bold text-[#145E36] block">{latest.reference || latest.id}</span>
                                 <span className="text-[10px] text-slate-500">v{latest.version} • {totalVersions} edits</span>
                               </div>
-                              <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
+                              <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${
                                 latest.status === 'quotation_created'
-                                  ? 'bg-emerald-50 text-emerald-600'
+                                  ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/60'
                                   : latest.status === 'quote_requested'
-                                    ? 'bg-blue-50 text-blue-600'
-                                    : 'bg-slate-50 text-slate-500'
+                                    ? 'bg-blue-50 text-blue-600 border border-blue-200/60'
+                                    : 'bg-slate-50 text-slate-500 border border-slate-200/60'
                               }`}>
                                 {latest.status.replace('_', ' ')}
                               </span>
@@ -927,17 +932,17 @@ export default function AdminPage() {
                                 )}
                               </div>
                             </div>
-                            <div className="flex justify-between items-center pt-1">
-                              <div>
-                                <span className="text-[10px] text-slate-400 block font-medium">Landed Cost</span>
-                                <span className="font-bold text-[#145E36] font-mono text-sm">£{latest.totalLandedCost?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <div className="flex flex-col gap-2.5 pt-1">
+                              <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                <span className="text-[11px] text-slate-500 font-semibold">Landed Cost</span>
+                                <span className="font-bold text-[#145E36] font-mono text-base">£{latest.totalLandedCost?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                               </div>
-                              <div className="flex gap-2">
+                              <div className="grid grid-cols-2 gap-2">
                                 <button
                                   onClick={() => setSelectedCalcRef(selectedCalcRef === latest.reference ? null : latest.reference)}
-                                  className="h-8 px-2 rounded-lg text-slate-500 hover:text-slate-900 bg-slate-50 border border-slate-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                                  className="h-9 px-3 rounded-xl text-slate-700 bg-white border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-50 transition cursor-pointer shadow-2xs"
                                 >
-                                  <Eye className="h-3.5 w-3.5" />
+                                  <Eye className="h-3.5 w-3.5 text-slate-500" />
                                   History
                                 </button>
                                 <Button
@@ -946,7 +951,7 @@ export default function AdminPage() {
                                     loadCalculation(latest);
                                     router.push('/dashboard');
                                   }}
-                                  className="h-8 px-2.5 text-[11px] rounded-lg cursor-pointer"
+                                  className="h-9 px-3 text-xs font-semibold rounded-xl justify-center cursor-pointer shadow-2xs"
                                 >
                                   View
                                 </Button>
@@ -1349,22 +1354,22 @@ export default function AdminPage() {
                             </div>
                           </div>
                         ) : (
-                          <div className="flex flex-col sm:flex-row justify-between sm:items-center py-2.5 gap-2 w-full">
+                          <div className="flex flex-col sm:flex-row justify-between sm:items-center py-3 gap-3 w-full">
                             <div className="flex items-center gap-3">
-                              <span className="text-xl flex-shrink-0">{c.flag}</span>
+                              <span className="text-2xl shrink-0 p-1 bg-slate-50 border border-slate-200/60 rounded-xl">{c.flag || '🏳️'}</span>
                               <div>
-                                <span className="text-[14px] font-bold text-[#1E293B] block">{c.name} ({c.code})</span>
-                                <span className="text-[12px] text-[#64748B] block mt-0.5">Duty: {c.defaultDutyRate}% • VAT: {c.defaultVatRate}%</span>
+                                <span className="text-sm font-bold text-slate-900 block">{c.name} ({c.code})</span>
+                                <span className="text-xs text-slate-500 block mt-0.5">Duty: {c.defaultDutyRate}% • VAT: {c.defaultVatRate}%</span>
                               </div>
                             </div>
-                            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto border-t sm:border-t-0 border-slate-100 pt-2 sm:pt-0">
+                            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto border-t sm:border-t-0 border-slate-100/80 pt-2.5 sm:pt-0">
                               {c.hasTradeAgreement && (
-                                <span className="text-[11px] font-semibold bg-[#16A34A]/10 text-[#16A34A] px-2 py-0.5 rounded-full">
+                                <span className="text-[10.5px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
                                   Agreement
                                 </span>
                               )}
                               {userRole === 'admin' && (
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1.5 ml-auto sm:ml-0">
                                   <button
                                     onClick={() => {
                                       setEditingCountryId(c.id);
@@ -1377,17 +1382,17 @@ export default function AdminPage() {
                                         defaultVatRate: String(c.defaultVatRate)
                                       });
                                     }}
-                                    className="h-8 w-8 flex items-center justify-center rounded-lg text-[#64748B] hover:text-[#1E293B] hover:bg-[#F5F7F8] transition cursor-pointer"
+                                    className="h-8.5 w-8.5 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
                                     title="Edit Country"
                                   >
-                                    <Edit className="h-3.5 w-3.5" />
+                                    <Edit className="h-4 w-4" />
                                   </button>
                                   <button
                                     onClick={() => handleDeleteCountry(c.id)}
-                                    className="h-8 w-8 flex items-center justify-center rounded-lg text-[#DC2626] hover:bg-[#DC2626]/5 transition cursor-pointer"
+                                    className="h-8.5 w-8.5 flex items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                     title="Delete Country"
                                   >
-                                    <Trash className="h-3.5 w-3.5" />
+                                    <Trash className="h-4 w-4" />
                                   </button>
                                 </div>
                               )}

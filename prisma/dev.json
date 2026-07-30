@@ -6,7 +6,15 @@
       "password": "admin",
       "name": "ColdCo Admin",
       "role": "admin",
-      "createdAt": "2026-07-30T15:01:14.804Z"
+      "createdAt": "2026-07-30T15:16:44.103Z"
+    },
+    {
+      "id": "gi9jw1h1g7h1vtsvryhv2e",
+      "email": "rusa.rock72@gmail.com",
+      "password": "rusaith123",
+      "name": "Rusaith",
+      "role": "sales",
+      "createdAt": "2026-07-30T15:17:01.425Z"
     }
   ],
   "products": [
@@ -46,8 +54,110 @@
   ],
   "calculations": [
     {
+      "id": "acaqpkf3i2ryp6ima9a8pj",
+      "reference": "CAL-2026-0009",
+      "status": "draft",
+      "version": 1,
+      "parentReference": null,
+      "userId": null,
+      "productType": "Cold Room",
+      "sku": "CR-3X3-STD",
+      "hsCode": "8418.69.00",
+      "productValue": 5000,
+      "currency": "GBP",
+      "exchangeRate": 1,
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":100,\"doorType\":\"Hinged\",\"temperature\":2,\"floorType\":\"Standard Concrete\"}",
+      "roomVolume": 21.599999999999998,
+      "coolingCapacity": 1.3499999999999999,
+      "panelQty": 34.559999999999995,
+      "suggestedCondenser": null,
+      "suggestedEvaporator": null,
+      "countryCode": "GB",
+      "incoterm": "CIF",
+      "shippingMode": "Sea",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "portCharges": 250,
+      "clearanceCost": 120,
+      "otherCharges": 0,
+      "transitTime": null,
+      "dutyCost": 0,
+      "vatCost": 1080,
+      "totalLandedCost": 7800,
+      "customerName": null,
+      "customerCompany": null,
+      "customerEmail": null,
+      "customerPhone": null,
+      "address": null,
+      "websiteSessionId": "ccuk-sess-web-v19",
+      "sourceChannel": "Website",
+      "browserInfo": null,
+      "ipAddress": null,
+      "language": null,
+      "pdfUrl": null,
+      "savingsSuggestions": "Consolidate cargo under LCL runs.",
+      "aiRecommendations": "Logistics configuration optimized for UK customs clearance.",
+      "formulaSnapshot": "Customs Value = Price + Freight + Insurance. Duty = Customs Value * Rate. VAT = (Customs Value + Duty + Port) * VAT Rate.",
+      "odooLeadId": null,
+      "odooQuotationId": null,
+      "odooPartnerId": null,
+      "createdAt": "2026-07-30T15:16:23.193Z",
+      "updatedAt": "2026-07-30T15:16:23.193Z"
+    },
+    {
+      "id": "08280d468563zmrycdob72p",
+      "reference": "CAL-2026-0008",
+      "status": "draft",
+      "version": 1,
+      "parentReference": null,
+      "userId": null,
+      "productType": "Cold Room",
+      "sku": "CR-3X3-STD",
+      "hsCode": "8418.69.00",
+      "productValue": 5000,
+      "currency": "GBP",
+      "exchangeRate": 1,
+      "dimensions": "{\"length\":3,\"width\":3,\"height\":2.4,\"panelThickness\":100,\"doorType\":\"Hinged\",\"temperature\":2,\"floorType\":\"Standard Concrete\"}",
+      "roomVolume": 21.599999999999998,
+      "coolingCapacity": 1.3499999999999999,
+      "panelQty": 34.559999999999995,
+      "suggestedCondenser": null,
+      "suggestedEvaporator": null,
+      "countryCode": "GB",
+      "incoterm": "CIF",
+      "shippingMode": "Sea",
+      "freightCost": 1200,
+      "insuranceCost": 150,
+      "portCharges": 250,
+      "clearanceCost": 120,
+      "otherCharges": 0,
+      "transitTime": null,
+      "dutyCost": 0,
+      "vatCost": 1080,
+      "totalLandedCost": 7800,
+      "customerName": null,
+      "customerCompany": null,
+      "customerEmail": null,
+      "customerPhone": null,
+      "address": null,
+      "websiteSessionId": "ccuk-sess-web-v19",
+      "sourceChannel": "Website",
+      "browserInfo": null,
+      "ipAddress": null,
+      "language": null,
+      "pdfUrl": null,
+      "savingsSuggestions": "Consolidate cargo under LCL runs.",
+      "aiRecommendations": "Logistics configuration optimized for UK customs clearance.",
+      "formulaSnapshot": "Customs Value = Price + Freight + Insurance. Duty = Customs Value * Rate. VAT = (Customs Value + Duty + Port) * VAT Rate.",
+      "odooLeadId": null,
+      "odooQuotationId": null,
+      "odooPartnerId": null,
+      "createdAt": "2026-07-30T15:14:31.851Z",
+      "updatedAt": "2026-07-30T15:14:31.851Z"
+    },
+    {
       "id": "kd7wi1inexfd3tm2mik1np",
-      "reference": "CAL_E4YR8Y17",
+      "reference": "CAL-2026-0001",
       "status": "draft",
       "version": 1,
       "parentReference": null,
@@ -98,10 +208,10 @@
     },
     {
       "id": "yiufhahoe4be7gthawr2nq",
-      "reference": "CAL_UT6HI0TT",
+      "reference": "CAL-2026-0002",
       "status": "calculated",
       "version": 2,
-      "parentReference": "CAL_UT6HI0TT",
+      "parentReference": "CAL-2026-0002",
       "userId": null,
       "productType": "Cold Room",
       "sku": "CR-3X3-STD",
@@ -149,7 +259,7 @@
     },
     {
       "id": "xplxjssp5afq593ymi9yx",
-      "reference": "CAL_UT6HI0TT",
+      "reference": "CAL-2026-0002",
       "status": "quotation_created",
       "version": 1,
       "parentReference": null,
@@ -323,7 +433,87 @@
       "id": "a1",
       "action": "LOGS_CLEARED",
       "details": "Audit logs cleared by admin",
-      "createdAt": "2026-07-30T15:01:14.805Z"
+      "createdAt": "2026-07-30T15:16:44.105Z"
+    },
+    {
+      "id": "zwa2o1hcqllflg0029tq4g",
+      "action": "USER_CREATE",
+      "details": "Created user account: Rusaith (rusa.rock72@gmail.com) as role sales",
+      "createdAt": "2026-07-30T15:17:01.426Z"
+    },
+    {
+      "id": "n4jds06ubuf1qjnivuze",
+      "action": "ODOO_SYNC",
+      "details": "Sync success. Synced 1 products, 5 categories.",
+      "createdAt": "2026-07-30T15:17:09.037Z"
     }
-  ]
+  ],
+  "categories": [
+    {
+      "id": "cat1",
+      "odooId": 201,
+      "name": "Cold Rooms",
+      "code": "COLD_ROOMS"
+    },
+    {
+      "id": "cat2",
+      "odooId": 202,
+      "name": "Freezer Rooms",
+      "code": "FREEZER_ROOMS"
+    },
+    {
+      "id": "cat3",
+      "odooId": 203,
+      "name": "Panels",
+      "code": "PANELS"
+    },
+    {
+      "id": "cat4",
+      "odooId": 204,
+      "name": "Refrigeration Doors",
+      "code": "DOORS"
+    },
+    {
+      "id": "cat5",
+      "odooId": 205,
+      "name": "Equipment Parts",
+      "code": "EQUIPMENT"
+    }
+  ],
+  "currencies": [
+    {
+      "id": "cur1",
+      "code": "GBP",
+      "rate": 1
+    },
+    {
+      "id": "cur2",
+      "code": "EUR",
+      "rate": 0.85
+    },
+    {
+      "id": "cur3",
+      "code": "USD",
+      "rate": 0.78
+    },
+    {
+      "id": "cur4",
+      "code": "CNY",
+      "rate": 0.11
+    }
+  ],
+  "customers": [],
+  "quotes": [],
+  "quoteItems": [],
+  "syncLogs": [
+    {
+      "id": "ncoo0keezbq5oitnwqjt8t",
+      "entityType": "all",
+      "status": "success",
+      "recordsSynced": 6,
+      "details": "Successfully synchronized catalog items, currencies, categories, and inventory stock levels from Odoo 18.",
+      "createdAt": "2026-07-30T15:17:09.036Z"
+    }
+  ],
+  "queueJobs": []
 }
