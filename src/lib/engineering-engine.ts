@@ -249,7 +249,7 @@ export function selectEquipment(spec: RoomSpecInput, heat: HeatLoadCalculations)
 
   // Condensing Unit Selection
   let condSku = 'CC-CU-CHILL-3KW';
-  let condModel = 'Coldco Group Group Silent-Pack 3.5kW Chill';
+  let condModel = 'Coldco Group Silent-Pack 3.5kW Chill';
   let condBrand = 'Embraco / Copeland';
   let condPrice = 1850;
   let unitKw = parseFloat((reqKw * 1.12).toFixed(2));
@@ -257,28 +257,28 @@ export function selectEquipment(spec: RoomSpecInput, heat: HeatLoadCalculations)
   if (isFreezer) {
     if (reqKw <= 3) {
       condSku = 'CC-CU-FREEZ-3KW';
-      condModel = 'Coldco Group Group Ultra-Low LBP 3.2kW';
+      condModel = 'Coldco Group Ultra-Low LBP 3.2kW';
       condPrice = 2450;
     } else if (reqKw <= 7) {
       condSku = 'CC-CU-FREEZ-7KW';
-      condModel = 'Coldco Group Group Scroll Freeze-Pro 7.5kW';
+      condModel = 'Coldco Group Scroll Freeze-Pro 7.5kW';
       condPrice = 3800;
       unitKw = 7.5;
     } else {
       condSku = 'CC-CU-FREEZ-12KW';
-      condModel = 'Coldco Group Group Industrial Freeze-Master 12kW';
+      condModel = 'Coldco Group Industrial Freeze-Master 12kW';
       condPrice = 5900;
       unitKw = 12.0;
     }
   } else {
     if (reqKw > 4 && reqKw <= 8) {
       condSku = 'CC-CU-CHILL-8KW';
-      condModel = 'Coldco Group Group Silent-Pack 8.0kW Chill';
+      condModel = 'Coldco Group Silent-Pack 8.0kW Chill';
       condPrice = 2950;
       unitKw = 8.0;
     } else if (reqKw > 8) {
       condSku = 'CC-CU-CHILL-15KW';
-      condModel = 'Coldco Group Group Power-Chill 15kW';
+      condModel = 'Coldco Group Power-Chill 15kW';
       condPrice = 4600;
       unitKw = 15.0;
     }
@@ -286,7 +286,7 @@ export function selectEquipment(spec: RoomSpecInput, heat: HeatLoadCalculations)
 
   // Evaporator Selection
   const evapSku = isFreezer ? 'CC-EV-FREEZ-DEFROST' : 'CC-EV-CHILL-STD';
-  const evapModel = isFreezer ? 'Coldco Group Group Heavy-Duty Electric Defrost Evaporator' : 'Coldco Group Group High Air Throw Slimline Evaporator';
+  const evapModel = isFreezer ? 'Coldco Group Heavy-Duty Electric Defrost Evaporator' : 'Coldco Group High Air Throw Slimline Evaporator';
   const evapPrice = isFreezer ? 1450 : 980;
 
   // Match score calculation (%)
@@ -357,7 +357,7 @@ export function generateBOM(spec: RoomSpecInput, eng: EngineeringCalculations, e
       item: `ColdCo Insulated Wall & Ceiling Panels (${spec.wallThickness}mm PIR)`,
       description: `High density PIR core, 0.5mm food-safe white steel finish, B-s1,d0 fire class`,
       category: 'Panels',
-      manufacturer: 'Coldco Group Group Group Panels',
+      manufacturer: 'Coldco Group Panels',
       qty: eng.panelQuantity,
       unit: 'sheets',
       unitPrice: spec.wallThickness * 0.65 + 42,
@@ -374,7 +374,7 @@ export function generateBOM(spec: RoomSpecInput, eng: EngineeringCalculations, e
       item: `ColdCo Commercial ${spec.doorType} Refrigeration Door`,
       description: `${isFreezer ? 'Heated frame with threshold heater,' : ''} safety internal release handle, magnetic gasket`,
       category: 'Doors',
-      manufacturer: 'Coldco Group Group Group Door Systems',
+      manufacturer: 'Coldco Group Door Systems',
       qty: spec.doorQty,
       unit: 'set',
       unitPrice: isFreezer ? 1450 : 980,
@@ -442,7 +442,7 @@ export function generateBOM(spec: RoomSpecInput, eng: EngineeringCalculations, e
       item: 'Aluminium Internal & External Corner Profiles',
       description: 'White food-grade polyester coated 50x50mm angle flashing',
       category: 'Hardware',
-      manufacturer: 'Coldco Group Group Group Hardware',
+      manufacturer: 'Coldco Group Hardware',
       qty: Math.ceil(eng.cornerProfiles),
       unit: 'meters',
       unitPrice: 8.50,
@@ -476,7 +476,7 @@ export function generateBOM(spec: RoomSpecInput, eng: EngineeringCalculations, e
       item: 'Cold Room Waterproof LED Batten Light',
       description: 'IP65 Tri-Proof LED 40W 5000K suitable for sub-zero temperatures',
       category: 'Lighting',
-      manufacturer: 'Coldco Group Group Group LED',
+      manufacturer: 'Coldco Group LED',
       qty: Math.max(2, Math.ceil(eng.floorArea / 12)),
       unit: 'units',
       unitPrice: 65.00,
@@ -537,26 +537,26 @@ export interface CatalogVariantOption {
 
 export const CATALOG_VARIANTS: CatalogVariantOption[] = [
   // Condensing Units
-  { sku: 'CC-CU-CHILL-3KW', name: 'Coldco Group Group Silent-Pack 3.5kW Chill Condensing Unit', category: 'Condensing Units', manufacturer: 'Copeland / Embraco', price: 1850.00, description: 'Single-phase R134a / R513A scroll condensing unit' },
-  { sku: 'CC-CU-CHILL-5KW', name: 'Coldco Group Group Silent-Pack 5.0kW Medium-Temp Unit', category: 'Condensing Units', manufacturer: 'Copeland', price: 2450.00, description: 'Heavy-duty 5kW chiller unit for large volume cold stores' },
-  { sku: 'CC-CU-FREEZ-7KW', name: 'Coldco Group Group Scroll Freeze-Pro 7.5kW Low-Temp Unit', category: 'Condensing Units', manufacturer: 'Copeland', price: 3800.00, description: 'Three-phase R404A/R449A deep freeze unit (-25°C)' },
-  { sku: 'CC-CU-FREEZ-12KW', name: 'Coldco Group Group Industrial Twin-Compressor 12kW Low-Temp Pack', category: 'Condensing Units', manufacturer: 'Bitzer / Danfoss', price: 5900.00, description: 'Dual compressor pack with inverter control' },
+  { sku: 'CC-CU-CHILL-3KW', name: 'Coldco Group Silent-Pack 3.5kW Chill Condensing Unit', category: 'Condensing Units', manufacturer: 'Copeland / Embraco', price: 1850.00, description: 'Single-phase R134a / R513A scroll condensing unit' },
+  { sku: 'CC-CU-CHILL-5KW', name: 'Coldco Group Silent-Pack 5.0kW Medium-Temp Unit', category: 'Condensing Units', manufacturer: 'Copeland', price: 2450.00, description: 'Heavy-duty 5kW chiller unit for large volume cold stores' },
+  { sku: 'CC-CU-FREEZ-7KW', name: 'Coldco Group Scroll Freeze-Pro 7.5kW Low-Temp Unit', category: 'Condensing Units', manufacturer: 'Copeland', price: 3800.00, description: 'Three-phase R404A/R449A deep freeze unit (-25°C)' },
+  { sku: 'CC-CU-FREEZ-12KW', name: 'Coldco Group Industrial Twin-Compressor 12kW Low-Temp Pack', category: 'Condensing Units', manufacturer: 'Bitzer / Danfoss', price: 5900.00, description: 'Dual compressor pack with inverter control' },
 
   // Evaporators
-  { sku: 'CC-EV-CHILL-STD', name: 'Coldco Group Group High Air Throw Slimline Evaporator Unit', category: 'Evaporators', manufacturer: 'LU-VE / Kelvion', price: 980.00, description: 'Off-cycle air defrost high throw evaporator' },
-  { sku: 'CC-EV-FREEZ-ELECTRIC', name: 'Coldco Group Group Electric Defrost Heavy-Duty Evaporator', category: 'Evaporators', manufacturer: 'Guntner / LU-VE', price: 1450.00, description: 'Heavy-duty electric heater defrost freezer evaporator' },
-  { sku: 'CC-EV-BLAST-FREEZE', name: 'Coldco Group Group Ultra-Speed Dual Discharge Blast Evaporator', category: 'Evaporators', manufacturer: 'Kelvion', price: 2890.00, description: 'High static pressure blast freezer cooling coil' },
+  { sku: 'CC-EV-CHILL-STD', name: 'Coldco Group High Air Throw Slimline Evaporator Unit', category: 'Evaporators', manufacturer: 'LU-VE / Kelvion', price: 980.00, description: 'Off-cycle air defrost high throw evaporator' },
+  { sku: 'CC-EV-FREEZ-ELECTRIC', name: 'Coldco Group Electric Defrost Heavy-Duty Evaporator', category: 'Evaporators', manufacturer: 'Guntner / LU-VE', price: 1450.00, description: 'Heavy-duty electric heater defrost freezer evaporator' },
+  { sku: 'CC-EV-BLAST-FREEZE', name: 'Coldco Group Ultra-Speed Dual Discharge Blast Evaporator', category: 'Evaporators', manufacturer: 'Kelvion', price: 2890.00, description: 'High static pressure blast freezer cooling coil' },
 
   // PIR Insulation Panels
-  { sku: 'PIR-PANEL-80MM', name: 'Coldco Group Group 80mm PIR Insulated Wall & Ceiling Panel', category: 'Panels', manufacturer: 'Coldco Group Group Group Panels', price: 94.00, description: 'High density PIR core, 0.5mm food-safe white steel finish' },
-  { sku: 'PIR-PANEL-100MM', name: 'Coldco Group Group 100mm PIR Insulated Wall & Ceiling Panel', category: 'Panels', manufacturer: 'Coldco Group Group Group Panels', price: 107.00, description: 'Standard 100mm PIR panel, B-s1,d0 fire class' },
-  { sku: 'PIR-PANEL-120MM', name: 'Coldco Group Group 120mm Heavy-Duty Deep Freeze Panel', category: 'Panels', manufacturer: 'Coldco Group Group Group Panels', price: 120.00, description: 'Low temperature 120mm PIR insulation panel' },
-  { sku: 'PIR-PANEL-150MM', name: 'Coldco Group Group 150mm Ultra-Low Temperature PIR Panel', category: 'Panels', manufacturer: 'Coldco Group Group Group Panels', price: 145.00, description: '150mm PIR panel for blast freezers & cryogenic stores' },
+  { sku: 'PIR-PANEL-80MM', name: 'Coldco Group 80mm PIR Insulated Wall & Ceiling Panel', category: 'Panels', manufacturer: 'Coldco Group Panels', price: 94.00, description: 'High density PIR core, 0.5mm food-safe white steel finish' },
+  { sku: 'PIR-PANEL-100MM', name: 'Coldco Group 100mm PIR Insulated Wall & Ceiling Panel', category: 'Panels', manufacturer: 'Coldco Group Panels', price: 107.00, description: 'Standard 100mm PIR panel, B-s1,d0 fire class' },
+  { sku: 'PIR-PANEL-120MM', name: 'Coldco Group 120mm Heavy-Duty Deep Freeze Panel', category: 'Panels', manufacturer: 'Coldco Group Panels', price: 120.00, description: 'Low temperature 120mm PIR insulation panel' },
+  { sku: 'PIR-PANEL-150MM', name: 'Coldco Group 150mm Ultra-Low Temperature PIR Panel', category: 'Panels', manufacturer: 'Coldco Group Panels', price: 145.00, description: '150mm PIR panel for blast freezers & cryogenic stores' },
 
   // Doors
-  { sku: 'DOOR-HINGED-STD', name: 'Coldco Group Group Standard Hinged Refrigeration Door', category: 'Doors', manufacturer: 'Coldco Group Group Group Door Systems', price: 980.00, description: 'Safety internal release handle, magnetic gasket' },
-  { sku: 'DOOR-SLIDING-HEAVY', name: 'Coldco Group Group Heavy-Duty Heated Sliding Freezer Door', category: 'Doors', manufacturer: 'Coldco Group Group Group Door Systems', price: 1850.00, description: 'Heated frame perimeter, safety bump rail, sliding track' },
-  { sku: 'DOOR-ROLLUP-SPEED', name: 'Coldco Group Group High-Speed Automatic Insulated Roll-Up Door', category: 'Doors', manufacturer: 'Efaflex / ColdCo', price: 3400.00, description: 'Radar activated fast acting curtain door' },
+  { sku: 'DOOR-HINGED-STD', name: 'Coldco Group Standard Hinged Refrigeration Door', category: 'Doors', manufacturer: 'Coldco Group Door Systems', price: 980.00, description: 'Safety internal release handle, magnetic gasket' },
+  { sku: 'DOOR-SLIDING-HEAVY', name: 'Coldco Group Heavy-Duty Heated Sliding Freezer Door', category: 'Doors', manufacturer: 'Coldco Group Door Systems', price: 1850.00, description: 'Heated frame perimeter, safety bump rail, sliding track' },
+  { sku: 'DOOR-ROLLUP-SPEED', name: 'Coldco Group High-Speed Automatic Insulated Roll-Up Door', category: 'Doors', manufacturer: 'Efaflex / ColdCo', price: 3400.00, description: 'Radar activated fast acting curtain door' },
 
   // Controllers
   { sku: 'CC-CTRL-DIXELL-PRIME', name: 'Dixell XR60CX Dual Sensor Digital Controller', category: 'Controllers', manufacturer: 'Emerson Dixell', price: 240.00, description: '2 NTC probe inputs, defrost & evaporator fan relays' },
@@ -565,5 +565,5 @@ export const CATALOG_VARIANTS: CatalogVariantOption[] = [
   // Valves & Accessories
   { sku: 'VALVE-EXPANSION-DANFOSS', name: 'Danfoss Thermostatic Expansion Valve Kit', category: 'Valves & Line', manufacturer: 'Danfoss', price: 145.00, description: 'Matched orifice expansion valve assembly' },
   { sku: 'VALVE-SOLENOID-EVR', name: 'Danfoss EVR Solenoid Valve & Coil', category: 'Valves & Line', manufacturer: 'Danfoss', price: 95.00, description: 'Normally closed liquid line solenoid valve' },
-  { sku: 'LIGHT-LED-IP65-COLD', name: 'Cold Room Waterproof LED Batten Light', category: 'Lighting', manufacturer: 'Coldco Group Group Group LED', price: 65.00, description: 'IP65 Tri-Proof LED 40W 5000K suitable for sub-zero temperatures' }
+  { sku: 'LIGHT-LED-IP65-COLD', name: 'Cold Room Waterproof LED Batten Light', category: 'Lighting', manufacturer: 'Coldco Group LED', price: 65.00, description: 'IP65 Tri-Proof LED 40W 5000K suitable for sub-zero temperatures' }
 ];

@@ -4,11 +4,11 @@ import ToastContainer from '@/components/ui/ToastContainer';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 
 export const metadata: Metadata = {
-  title: 'Coldco Group Group Landed Cost Estimator | Commercial Cold Room Configurator',
+  title: 'Coldco Group Landed Cost Estimator | Commercial Cold Room Configurator',
   description: 'Estimate import duty, VAT, shipping, and total landed costs for Cold Rooms, Freezer Rooms, and refrigeration units into the United Kingdom.',
   keywords: 'cold room, freezer room, commercial refrigeration, UK import duty, HMRC commodity codes, import VAT, shipping, landed cost calculator',
   openGraph: {
-    title: 'Coldco Group Group Landed Cost Estimator',
+    title: 'Coldco Group Landed Cost Estimator',
     description: 'Intelligent quotation and landed cost estimation platform for Cold Rooms and refrigeration equipment.',
     type: 'website',
   },
