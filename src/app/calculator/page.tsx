@@ -41,6 +41,9 @@ export default function CalculatorPage() {
     setHmrcLookup,
     calculateLandedCost,
     currentUser,
+    calculationRef,
+    setCalculationRef,
+    setCalculationVersion,
   } = useCalculatorStore();
 
   const [productsList, setProductsList] = useState<any[]>([]);
@@ -80,27 +83,48 @@ export default function CalculatorPage() {
     const finalState = useCalculatorStore.getState();
     
     try {
-      await fetch('/api/calculator', {
+      const endpoint = finalState.calculationRef ? '/api/calculation/version' : '/api/calculation';
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          reference: finalState.calculationRef || undefined,
           productType: finalState.productType,
+          sku: finalState.productType.includes('Room') ? 'CR-3X3-STD' : 'PAN-PU80',
+          hsCode: finalState.hmrcLookup.commodityCode,
           dimensions: finalState.config,
+          roomVolume: finalState.config.length * finalState.config.width * finalState.config.height,
+          coolingCapacity: finalState.config.length * finalState.config.width * 0.15, // estimated
+          panelQty: (finalState.config.length * finalState.config.height * 2 + finalState.config.width * finalState.config.height * 2) * 1.2, // estimated
           countryCode: finalState.country?.code || 'IT',
           incoterm: finalState.importDetails.incoterm,
           shippingMode: finalState.importDetails.shippingMode,
           productValue: finalState.productValue.price,
           currency: finalState.productValue.currency,
+          exchangeRate: finalState.productValue.exchangeRate,
           freightCost: finalState.importDetails.freightCost,
           insuranceCost: finalState.importDetails.insuranceCost,
+          portCharges: finalState.importDetails.portCharges,
+          clearanceCost: finalState.importDetails.clearanceCost,
+          otherCharges: finalState.importDetails.otherCharges,
           dutyCost: finalState.calculatedCosts?.dutyGBP || 0,
           vatCost: finalState.calculatedCosts?.vatGBP || 0,
-          otherCharges: finalState.importDetails.portCharges + finalState.importDetails.clearanceCost + finalState.importDetails.otherCharges,
           totalLandedCost: finalState.calculatedCosts?.totalLandedCostGBP || 0,
+          websiteSessionId: 'ccuk-sess-web-v19',
+          savingsSuggestions: finalState.importDetails.incoterm === 'EXW' ? 'Transition to FOB terms to save export logistics costs.' : 'Consolidate cargo under LCL runs.',
+          aiRecommendations: 'Logistics configuration optimized for UK customs clearance.',
+          formulaSnapshot: 'Customs Value = Price + Freight + Insurance. Duty = Customs Value * Rate. VAT = (Customs Value + Duty + Port) * VAT Rate.',
         }),
       });
+
+      if (response.ok) {
+        const calcData = await response.json();
+        setCalculationRef(calcData.reference);
+        setCalculationVersion(calcData.version);
+        useCalculatorStore.getState().addToast(`Landed cost calculated successfully! Ref: ${calcData.reference} (v${calcData.version})`, 'success');
+      }
     } catch (err) {
-      console.error(err);
+      console.error('Failed to save calculation:', err);
     }
 
     router.push('/dashboard');

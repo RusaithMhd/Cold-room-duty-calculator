@@ -8,10 +8,10 @@ export interface OdooCredentials {
 export const authService = {
   getCredentials: (): OdooCredentials => {
     return {
-      url: process.env.ODOO_URL || 'https://coldco-uk.odoo.com',
-      db: process.env.ODOO_DATABASE || 'coldco_prod',
-      username: process.env.ODOO_USERNAME || 'sales@coldco.com',
-      apiKey: process.env.ODOO_PASSWORD || 'secret-apiKey-12345',
+      url: process.env.ODOO_URL || 'https://coldco-group.odoo.com',
+      db: process.env.ODOO_DATABASE || 'coldco-group.odoo.com',
+      username: process.env.ODOO_USERNAME || 'social@infinityallianze.com',
+      apiKey: process.env.ODOO_PASSWORD || 'Rusaith@72',
     };
   },
 

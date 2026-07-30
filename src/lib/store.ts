@@ -1,6 +1,9 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface CalculatorState {
+  isHydrated: boolean;
+  setHydrated: (hydrated: boolean) => void;
   currentStep: number;
   productType: string; // 'Cold Room' | 'Freezer Room' | 'Panels' | 'Sliding Door' | 'Hinged Door' | 'Condensing Unit' | 'Evaporator' | 'Compressor' | 'Shelving' | 'Accessories'
   config: {
@@ -80,6 +83,10 @@ export interface CalculatorState {
   confirmDialog: { message: string; onConfirm: () => void; onCancel: () => void } | null;
   showConfirm: (message: string) => Promise<boolean>;
   closeConfirm: () => void;
+  calculationRef: string | null;
+  calculationVersion: number;
+  setCalculationRef: (ref: string | null) => void;
+  setCalculationVersion: (version: number) => void;
 }
 
 const initialConfig = {
@@ -118,13 +125,17 @@ const initialHmrcLookup = {
   documents: 'Requires Certificate of Conformity and HMRC Customs declaration.',
 };
 
-export const useCalculatorStore = create<CalculatorState>((set, get) => ({
-  currentStep: 1,
-  userRole: 'admin',
-  setUserRole: (role) => set({ userRole: role }),
-  currentUser: null,
-  loginUser: (user) => set({ currentUser: user, userRole: user.role }),
-  logoutUser: () => set({ currentUser: null }),
+export const useCalculatorStore = create<CalculatorState>()(
+  persist(
+    (set, get) => ({
+      isHydrated: false,
+      setHydrated: (hydrated) => set({ isHydrated: hydrated }),
+      currentStep: 1,
+      userRole: 'admin',
+      setUserRole: (role) => set({ userRole: role }),
+      currentUser: null,
+      loginUser: (user) => set({ currentUser: user, userRole: user.role }),
+      logoutUser: () => set({ currentUser: null }),
   toasts: [],
   confirmDialog: null,
   showConfirm: (message) => new Promise<boolean>((resolve) => {
@@ -152,6 +163,10 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
   productValue: initialProductValue,
   hmrcLookup: initialHmrcLookup,
   calculatedCosts: null,
+  calculationRef: null,
+  calculationVersion: 1,
+  setCalculationRef: (ref) => set({ calculationRef: ref }),
+  setCalculationVersion: (version) => set({ calculationVersion: version }),
 
   setStep: (step) => set({ currentStep: step }),
   nextStep: () => set((state) => ({ currentStep: Math.min(state.currentStep + 1, 7) })),
@@ -293,8 +308,12 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     productValue: initialProductValue,
     hmrcLookup: initialHmrcLookup,
     calculatedCosts: null,
+    calculationRef: null,
+    calculationVersion: 1,
   }),
   loadCalculation: (calc) => set({
+    calculationRef: calc.reference || calc.id || null,
+    calculationVersion: calc.version || 1,
     productType: calc.productType,
     config: calc.dimensions ? JSON.parse(calc.dimensions) : initialConfig,
     country: {
@@ -341,4 +360,24 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       totalLandedCostGBP: calc.totalLandedCost
     }
   }),
-}));
+  {
+    name: 'cold-room-calculator-storage',
+    partialize: (state) => ({
+      currentUser: state.currentUser,
+      userRole: state.userRole,
+      productType: state.productType,
+      config: state.config,
+      country: state.country,
+      importDetails: state.importDetails,
+      productValue: state.productValue,
+      hmrcLookup: state.hmrcLookup,
+      calculatedCosts: state.calculatedCosts,
+      calculationRef: state.calculationRef,
+      calculationVersion: state.calculationVersion,
+    }),
+    onRehydrateStorage: () => (state) => {
+      state?.setHydrated(true);
+    },
+  }
+  )
+);

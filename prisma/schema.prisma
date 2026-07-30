@@ -1,5 +1,5 @@
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 generator client {
@@ -11,7 +11,7 @@ model User {
   email     String   @unique
   password  String
   name      String?
-  role      String   @default("user") // "user" | "admin"
+  role      String   @default("user") // "user" | "admin" | "sales"
   createdAt DateTime @default(now())
 }
 
@@ -25,7 +25,15 @@ model Product {
   currency    String   @default("GBP")
   imageUrl    String?
   hsCode      String?
+  stockQty    Int      @default(0)
   createdAt   DateTime @default(now())
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  odooId    Int?     @unique
+  name      String
+  code      String   @unique
 }
 
 model Country {
@@ -40,21 +48,91 @@ model Country {
 
 model Calculation {
   id              String   @id @default(uuid())
+  reference       String   // e.g. CAL_XXXXXXXX
+  status          String   @default("draft") // "draft" | "calculated" | "reviewed" | "quote_requested" | "quotation_created" | "sales_order" | "completed" | "archived"
+  version         Int      @default(1)
+  parentReference String?  // Groups versions of the same calculation together
   userId          String?
+  
+  // Product Details
   productType     String
-  dimensions      String?  // JSON stringified dimensions (length, width, height)
+  sku             String?
+  hsCode          String?
+  productValue    Float
+  currency        String
+  exchangeRate    Float    @default(1.0)
+  
+  // Room Configuration
+  dimensions      String?  // JSON stringified dimensions (length, width, height, panelThickness, doorType, floorType, temperature)
+  roomVolume      Float?
+  coolingCapacity Float?
+  panelQty        Float?
+  suggestedCondenser String?
+  suggestedEvaporator String?
+  
+  // Shipping Details
   countryCode     String
   incoterm        String
   shippingMode    String
-  productValue    Float
-  currency        String
   freightCost     Float
   insuranceCost   Float
+  portCharges     Float
+  clearanceCost   Float
+  otherCharges    Float
+  transitTime     Int?
+  
+  // Calculated HMRC Taxes & Final Cost
   dutyCost        Float
   vatCost         Float
-  otherCharges    Float
   totalLandedCost Float
+  
+  // Metadata & Customer Info
+  customerName    String?
+  customerCompany String?
+  customerEmail   String?
+  customerPhone   String?
+  address         String?
+  websiteSessionId String?
+  sourceChannel   String   @default("Website")
+  browserInfo     String?
+  ipAddress       String?
+  language        String?
+  pdfUrl          String?
+  
+  // AI Insights
+  savingsSuggestions String?
+  aiRecommendations  String?
+  formulaSnapshot    String?
+  
+  // Odoo Sync IDs
+  odooLeadId      Int?
+  odooQuotationId Int?
+  odooPartnerId   Int?
+  
   createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([reference, version])
+}
+
+model QueueJob {
+  id           String   @id @default(uuid())
+  type         String   // "crm_lead" | "sale_order" | "customer" | "all"
+  payload      String   // JSON stringified payload
+  status       String   // "pending" | "processing" | "completed" | "failed"
+  retries      Int      @default(0)
+  errorDetails String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SyncLog {
+  id            String   @id @default(uuid())
+  entityType    String   // "products" | "categories" | "currencies" | "all"
+  status        String
+  recordsSynced Int
+  details       String
+  createdAt     DateTime @default(now())
 }
 
 model AuditLog {
@@ -63,3 +141,37 @@ model AuditLog {
   details   String
   createdAt DateTime @default(now())
 }
+
+model Currency {
+  id        String   @id @default(uuid())
+  code      String   @unique // e.g. "GBP", "EUR"
+  rate      Float
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  odooId    Int?     @unique
+  name      String
+  company   String?
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+}
+
+model Quote {
+  id         String   @id @default(uuid())
+  customerId String
+  odooId     Int?     @unique
+  status     String   @default("draft")
+  totalCost  Float
+  createdAt  DateTime @default(now())
+}
+
+model QuoteItem {
+  id         String   @id @default(uuid())
+  quoteId    String
+  productSku String
+  qty        Int
+  unitPrice  Float
+}
+

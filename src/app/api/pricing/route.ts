@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 export async function GET() {
   try {
     const products = await db.product.findMany();
-    const pricing = products.map(p => ({ sku: p.sku, price: p.price, currency: p.currency }));
+    const pricing = products.map((p: any) => ({ sku: p.sku, price: p.price, currency: p.currency }));
     return new NextResponse(JSON.stringify(pricing), {
       status: 200,
       headers: {

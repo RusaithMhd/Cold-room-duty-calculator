@@ -1,9 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import { PrismaClient } from '@prisma/client';
 
 const DB_FILE = path.join(process.cwd(), 'prisma', 'dev.json');
 
-// Interface structures for Odoo 18 mapping
+// Interface structures for application mapping
 export interface User {
   id: string;
   email: string;
@@ -44,26 +45,6 @@ export interface Country {
   defaultVatRate: number;
 }
 
-export interface CommodityCode {
-  id: string;
-  code: string;
-  description: string;
-  defaultDutyRate: number;
-}
-
-export interface DutyRate {
-  id: string;
-  countryCode: string;
-  commodityCode: string;
-  rate: number;
-}
-
-export interface VatRate {
-  id: string;
-  code: string;
-  rate: number;
-}
-
 export interface Currency {
   id: string;
   code: string;
@@ -84,7 +65,7 @@ export interface Quote {
   id: string;
   customerId: string;
   odooId: number | null;
-  status: string; // "draft" | "synced" | "failed"
+  status: string; // "draft" | "synced" | "failed" | "pending"
   totalCost: number;
   createdAt: string;
 }
@@ -99,7 +80,7 @@ export interface QuoteItem {
 
 export interface SyncLog {
   id: string;
-  entityType: string; // "products" | "categories" | "currencies", etc.
+  entityType: string; // "products" | "categories" | "currencies" | "all"
   status: string;
   recordsSynced: number;
   details: string;
@@ -115,12 +96,80 @@ export interface AuditLog {
 
 export interface QueueJob {
   id: string;
-  type: string; // "crm_lead" | "sale_order" | "customer"
+  type: string; // "crm_lead" | "sale_order" | "customer" | "all"
   payload: string; // JSON stringified payload
   status: string; // "pending" | "processing" | "completed" | "failed"
   retries: number;
   errorDetails: string | null;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface Calculation {
+  id: string;
+  reference: string; // e.g. CAL_XXXXXXXX
+  status: string; // "draft" | "calculated" | "reviewed" | "quote_requested" | "quotation_created" | "sales_order" | "completed" | "archived"
+  version: number;
+  parentReference: string | null;
+  userId: string | null;
+  
+  // Product Details
+  productType: string;
+  sku: string | null;
+  hsCode: string | null;
+  productValue: number;
+  currency: string;
+  exchangeRate: number;
+  
+  // Room Configuration
+  dimensions: string | null; // JSON stringified dimensions (length, width, height, panelThickness, doorType, floorType, temperature)
+  roomVolume: number | null;
+  coolingCapacity: number | null;
+  panelQty: number | null;
+  suggestedCondenser: string | null;
+  suggestedEvaporator: string | null;
+  
+  // Shipping Details
+  countryCode: string;
+  incoterm: string;
+  shippingMode: string;
+  freightCost: number;
+  insuranceCost: number;
+  portCharges: number;
+  clearanceCost: number;
+  otherCharges: number;
+  transitTime: number | null;
+  
+  // Calculated HMRC Taxes & Final Cost
+  dutyCost: number;
+  vatCost: number;
+  totalLandedCost: number;
+  
+  // Metadata & Customer Info
+  customerName: string | null;
+  customerCompany: string | null;
+  customerEmail: string | null;
+  customerPhone: string | null;
+  address: string | null;
+  websiteSessionId: string | null;
+  sourceChannel: string;
+  browserInfo: string | null;
+  ipAddress: string | null;
+  language: string | null;
+  pdfUrl: string | null;
+  
+  // AI Insights
+  savingsSuggestions: string | null;
+  aiRecommendations: string | null;
+  formulaSnapshot: string | null;
+  
+  // Odoo Sync IDs
+  odooLeadId: number | null;
+  odooQuotationId: number | null;
+  odooPartnerId: number | null;
+  
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface DatabaseSchema {
@@ -128,9 +177,6 @@ interface DatabaseSchema {
   products: Product[];
   categories: Category[];
   countries: Country[];
-  commodityCodes: CommodityCode[];
-  dutyRates: DutyRate[];
-  vatRates: VatRate[];
   currencies: Currency[];
   customers: Customer[];
   quotes: Quote[];
@@ -141,28 +187,34 @@ interface DatabaseSchema {
   calculations: Calculation[];
 }
 
-export interface Calculation {
-  id: string;
-  productType: string;
-  dimensions: string | null;
-  countryCode: string;
-  incoterm: string;
-  shippingMode: string;
-  productValue: number;
-  currency: string;
-  freightCost: number;
-  insuranceCost: number;
-  dutyCost: number;
-  vatCost: number;
-  otherCharges: number;
-  totalLandedCost: number;
-  createdAt: string;
+// Generate Enterprise IDs
+export const generateReferenceId = (prefix: string): string => {
+  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let result = '';
+  for (let i = 0; i < 8; i++) {
+    result += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `${prefix}_${result}`;
+};
+
+// Initialize Prisma
+let prisma: PrismaClient | null = null;
+if (process.env.DATABASE_URL) {
+  try {
+    prisma = new PrismaClient();
+    console.log('Prisma Client connected to database:', process.env.DATABASE_URL.split('@')[1] || 'PostgreSQL');
+  } catch (e) {
+    console.error('Failed to initialize Prisma Client:', e);
+  }
+} else {
+  console.log('Prisma running in mock file DB mode (DATABASE_URL environment variable missing)');
 }
 
+// Fallback JSON-based mock DB logic
 const DEFAULT_COUNTRIES: Country[] = [
   { id: 'c1', code: 'GB', name: 'United Kingdom', flag: '🇬🇧', hasTradeAgreement: true, defaultDutyRate: 0.0, defaultVatRate: 20.0 },
-  { id: 'c2', code: 'IT', name: 'Italy', flag: '🇮🇹', hasTradeAgreement: true, defaultDutyRate: 2.5, defaultVatRate: 20.0 },
-  { id: 'c3', code: 'DE', name: 'Germany', flag: '🇩🇪', hasTradeAgreement: true, defaultDutyRate: 2.5, defaultVatRate: 20.0 },
+  { id: 'c2', code: 'IT', name: 'Italy', flag: '🇮🇹', hasTradeAgreement: true, defaultDutyRate: 2.2, defaultVatRate: 20.0 },
+  { id: 'c3', code: 'DE', name: 'Germany', flag: '🇩🇪', hasTradeAgreement: true, defaultDutyRate: 2.2, defaultVatRate: 20.0 },
   { id: 'c4', code: 'CN', name: 'China', flag: '🇨🇳', hasTradeAgreement: false, defaultDutyRate: 6.0, defaultVatRate: 20.0 },
   { id: 'c5', code: 'US', name: 'United States', flag: '🇺🇸', hasTradeAgreement: false, defaultDutyRate: 4.5, defaultVatRate: 20.0 },
   { id: 'c6', code: 'IN', name: 'India', flag: '🇮🇳', hasTradeAgreement: false, defaultDutyRate: 7.5, defaultVatRate: 20.0 },
@@ -203,9 +255,6 @@ function readDB(): DatabaseSchema {
         products: DEFAULT_PRODUCTS,
         categories: DEFAULT_CATEGORIES,
         countries: DEFAULT_COUNTRIES,
-        commodityCodes: [],
-        dutyRates: [],
-        vatRates: [],
         currencies: DEFAULT_CURRENCIES,
         customers: [],
         quotes: [],
@@ -221,7 +270,6 @@ function readDB(): DatabaseSchema {
     const data = fs.readFileSync(DB_FILE, 'utf-8');
     const parsed = JSON.parse(data);
 
-    // Fill in keys if they do not exist
     if (!parsed.categories) parsed.categories = DEFAULT_CATEGORIES;
     if (!parsed.currencies) parsed.currencies = DEFAULT_CURRENCIES;
     if (!parsed.customers) parsed.customers = [];
@@ -229,9 +277,6 @@ function readDB(): DatabaseSchema {
     if (!parsed.quoteItems) parsed.quoteItems = [];
     if (!parsed.syncLogs) parsed.syncLogs = [];
     if (!parsed.queueJobs) parsed.queueJobs = [];
-    if (!parsed.commodityCodes) parsed.commodityCodes = [];
-    if (!parsed.dutyRates) parsed.dutyRates = [];
-    if (!parsed.vatRates) parsed.vatRates = [];
     if (!parsed.calculations) parsed.calculations = [];
 
     return parsed as DatabaseSchema;
@@ -239,8 +284,8 @@ function readDB(): DatabaseSchema {
     console.error('Error reading database file:', e);
     return {
       users: [], products: [], categories: [], countries: [],
-      commodityCodes: [], dutyRates: [], vatRates: [], currencies: [],
-      customers: [], quotes: [], quoteItems: [], syncLogs: [], auditLogs: [], queueJobs: [], calculations: []
+      currencies: [], customers: [], quotes: [], quoteItems: [],
+      syncLogs: [], auditLogs: [], queueJobs: [], calculations: []
     };
   }
 }
@@ -257,19 +302,23 @@ function writeDB(data: DatabaseSchema) {
   }
 }
 
+// UUID helper for JSON database fallback
 const uuid = () => Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
 
 export const db = {
   user: {
     findUnique: async ({ where }: { where: { email: string } }) => {
+      if (prisma) return prisma.user.findUnique({ where }) as any;
       const data = readDB();
       return data.users.find(u => u.email === where.email) || null;
     },
     findMany: async () => {
+      if (prisma) return prisma.user.findMany() as any;
       const data = readDB();
       return data.users;
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.user.create({ data }) as any;
       const dbData = readDB();
       const newUser: User = {
         id: uuid(),
@@ -284,24 +333,29 @@ export const db = {
       return newUser;
     },
     delete: async ({ where }: { where: { id: string } }) => {
+      if (prisma) return prisma.user.delete({ where }) as any;
       const dbData = readDB();
       dbData.users = dbData.users.filter(u => u.id !== where.id);
       writeDB(dbData);
       return { id: where.id };
     },
   },
+  
   product: {
     findMany: async () => {
+      if (prisma) return prisma.product.findMany() as any;
       const data = readDB();
       return data.products;
     },
     findFirst: async ({ where }: { where: { sku?: string; id?: string } }) => {
+      if (prisma) return prisma.product.findFirst({ where: where as any }) as any;
       const data = readDB();
       if (where.sku) return data.products.find(p => p.sku === where.sku) || null;
       if (where.id) return data.products.find(p => p.id === where.id) || null;
       return null;
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.product.create({ data }) as any;
       const dbData = readDB();
       const newProduct: Product = {
         id: uuid(),
@@ -309,7 +363,7 @@ export const db = {
         name: data.name,
         category: data.category,
         sku: data.sku,
-        price: data.price,
+        price: Number(data.price),
         currency: data.currency || 'GBP',
         imageUrl: data.imageUrl || null,
         hsCode: data.hsCode || null,
@@ -321,6 +375,7 @@ export const db = {
       return newProduct;
     },
     update: async ({ where, data }: { where: { id: string }; data: Partial<Product> }) => {
+      if (prisma) return prisma.product.update({ where, data: data as any }) as any;
       const dbData = readDB();
       const product = dbData.products.find(p => p.id === where.id);
       if (product) {
@@ -330,18 +385,22 @@ export const db = {
       return product || null;
     },
     delete: async ({ where }: { where: { id: string } }) => {
+      if (prisma) return prisma.product.delete({ where }) as any;
       const dbData = readDB();
       dbData.products = dbData.products.filter(p => p.id !== where.id);
       writeDB(dbData);
       return { id: where.id };
     },
   },
+  
   category: {
     findMany: async () => {
+      if (prisma) return prisma.category.findMany() as any;
       const data = readDB();
       return data.categories;
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.category.create({ data }) as any;
       const dbData = readDB();
       const newCategory: Category = {
         id: uuid(),
@@ -354,6 +413,7 @@ export const db = {
       return newCategory;
     },
     update: async ({ where, data }: { where: { id: string }; data: Partial<Category> }) => {
+      if (prisma) return prisma.category.update({ where, data }) as any;
       const dbData = readDB();
       const cat = dbData.categories.find((c: Category) => c.id === where.id);
       if (cat) {
@@ -363,22 +423,27 @@ export const db = {
       return cat || null;
     },
     delete: async ({ where }: { where: { id: string } }) => {
+      if (prisma) return prisma.category.delete({ where }) as any;
       const dbData = readDB();
       dbData.categories = dbData.categories.filter((c: Category) => c.id !== where.id);
       writeDB(dbData);
       return { id: where.id };
     },
   },
+  
   country: {
     findMany: async () => {
+      if (prisma) return prisma.country.findMany() as any;
       const data = readDB();
       return data.countries;
     },
     findUnique: async ({ where }: { where: { code: string } }) => {
+      if (prisma) return prisma.country.findUnique({ where }) as any;
       const data = readDB();
       return data.countries.find(c => c.code.toUpperCase() === where.code.toUpperCase()) || null;
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.country.create({ data }) as any;
       const dbData = readDB();
       const newCountry: Country = {
         id: uuid(),
@@ -386,14 +451,15 @@ export const db = {
         name: data.name,
         flag: data.flag || null,
         hasTradeAgreement: data.hasTradeAgreement || false,
-        defaultDutyRate: data.defaultDutyRate || 0.0,
-        defaultVatRate: data.defaultVatRate || 20.0,
+        defaultDutyRate: Number(data.defaultDutyRate || 0),
+        defaultVatRate: Number(data.defaultVatRate || 20),
       };
       dbData.countries.push(newCountry);
       writeDB(dbData);
       return newCountry;
     },
     update: async ({ where, data }: { where: { id: string }; data: Partial<Country> }) => {
+      if (prisma) return prisma.country.update({ where, data: data as any }) as any;
       const dbData = readDB();
       const country = dbData.countries.find(c => c.id === where.id);
       if (country) {
@@ -403,18 +469,22 @@ export const db = {
       return country || null;
     },
     delete: async ({ where }: { where: { id: string } }) => {
+      if (prisma) return prisma.country.delete({ where }) as any;
       const dbData = readDB();
       dbData.countries = dbData.countries.filter(c => c.id !== where.id);
       writeDB(dbData);
       return { id: where.id };
     },
   },
+  
   currency: {
     findMany: async () => {
+      if (prisma) return prisma.currency.findMany() as any;
       const data = readDB();
       return data.currencies;
     },
     update: async ({ where, data }: { where: { code: string }; data: { rate: number } }) => {
+      if (prisma) return prisma.currency.update({ where, data }) as any;
       const dbData = readDB();
       const curr = dbData.currencies.find(c => c.code === where.code);
       if (curr) {
@@ -424,15 +494,18 @@ export const db = {
       return curr || null;
     },
   },
+  
   customer: {
     findFirst: async ({ where }: { where: { email: string } }) => {
+      if (prisma) return prisma.customer.findFirst({ where: where as any }) as any;
       const data = readDB();
       return data.customers.find(c => c.email === where.email) || null;
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.customer.create({ data }) as any;
       const dbData = readDB();
       const newCustomer: Customer = {
-        id: uuid(),
+        id: generateReferenceId('CUS'),
         odooId: data.odooId || null,
         name: data.name,
         company: data.company || null,
@@ -445,24 +518,43 @@ export const db = {
       return newCustomer;
     },
   },
+  
   quote: {
+    findMany: async () => {
+      if (prisma) return prisma.quote.findMany() as any;
+      const data = readDB();
+      return data.quotes;
+    },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.quote.create({ data }) as any;
       const dbData = readDB();
       const newQuote: Quote = {
-        id: uuid(),
+        id: generateReferenceId('QTE'),
         customerId: data.customerId,
         odooId: data.odooId || null,
         status: data.status || 'draft',
-        totalCost: data.totalCost,
+        totalCost: Number(data.totalCost || 0),
         createdAt: new Date().toISOString(),
       };
       dbData.quotes.push(newQuote);
       writeDB(dbData);
       return newQuote;
     },
+    update: async ({ where, data }: { where: { id: string }; data: Partial<Quote> }) => {
+      if (prisma) return prisma.quote.update({ where, data: data as any }) as any;
+      const dbData = readDB();
+      const q = dbData.quotes.find(item => item.id === where.id);
+      if (q) {
+        Object.assign(q, data);
+        writeDB(dbData);
+      }
+      return q || null;
+    }
   },
+  
   quoteItem: {
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.quoteItem.create({ data }) as any;
       const dbData = readDB();
       const newItem: QuoteItem = {
         id: uuid(),
@@ -476,12 +568,15 @@ export const db = {
       return newItem;
     },
   },
+  
   syncLog: {
     findMany: async () => {
+      if (prisma) return prisma.syncLog.findMany({ orderBy: { createdAt: 'desc' } }) as any;
       const data = readDB();
-      return data.syncLogs;
+      return [...data.syncLogs].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.syncLog.create({ data }) as any;
       const dbData = readDB();
       const newLog: SyncLog = {
         id: uuid(),
@@ -496,12 +591,15 @@ export const db = {
       return newLog;
     },
   },
+  
   auditLog: {
     findMany: async () => {
+      if (prisma) return prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' } }) as any;
       const data = readDB();
       return [...data.auditLogs].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.auditLog.create({ data }) as any;
       const dbData = readDB();
       const newLog: AuditLog = {
         id: uuid(),
@@ -514,12 +612,15 @@ export const db = {
       return newLog;
     },
   },
+  
   queueJob: {
     findMany: async () => {
+      if (prisma) return prisma.queueJob.findMany() as any;
       const data = readDB();
       return data.queueJobs;
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.queueJob.create({ data }) as any;
       const dbData = readDB();
       const newJob: QueueJob = {
         id: uuid(),
@@ -529,50 +630,143 @@ export const db = {
         retries: 0,
         errorDetails: null,
         createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
       dbData.queueJobs.push(newJob);
       writeDB(dbData);
       return newJob;
     },
     update: async ({ where, data }: { where: { id: string }; data: Partial<QueueJob> }) => {
+      if (prisma) return prisma.queueJob.update({ where, data }) as any;
       const dbData = readDB();
       const job = dbData.queueJobs.find(j => j.id === where.id);
       if (job) {
         Object.assign(job, data);
+        job.updatedAt = new Date().toISOString();
         writeDB(dbData);
       }
       return job || null;
     },
   },
+  
   calculation: {
     findMany: async () => {
+      if (prisma) return prisma.calculation.findMany({ orderBy: { createdAt: 'desc' } }) as any;
       const data = readDB();
-      return data.calculations;
+      return [...data.calculations].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    },
+    findFirst: async ({ where }: { where: { id?: string; reference?: string; version?: number } }) => {
+      if (prisma) return prisma.calculation.findFirst({ where: where as any }) as any;
+      const data = readDB();
+      if (where.id) return data.calculations.find(c => c.id === where.id) || null;
+      if (where.reference) {
+        if (where.version !== undefined) {
+          return data.calculations.find(c => c.reference === where.reference && c.version === where.version) || null;
+        }
+        // return highest version if not specified
+        const matches = data.calculations.filter(c => c.reference === where.reference);
+        if (matches.length === 0) return null;
+        return matches.sort((a, b) => b.version - a.version)[0];
+      }
+      return null;
     },
     create: async ({ data }: { data: any }) => {
+      if (prisma) return prisma.calculation.create({ data }) as any;
+      
       const dbData = readDB();
-      const nextNum = dbData.calculations.length + 1;
-      const calcId = `CALC-${String(nextNum).padStart(4, '0')}`;
+      let reference = data.reference;
+      let version = data.version || 1;
+      let parentReference = data.parentReference || null;
+      
+      // If version logic is needed but no reference is provided
+      if (!reference) {
+        // Generate new CAL identifier
+        reference = generateReferenceId('CAL');
+        version = 1;
+      } else {
+        // If reference is provided, calculate the next version automatically
+        const existing = dbData.calculations.filter(c => c.reference === reference);
+        if (existing.length > 0) {
+          const maxVer = Math.max(...existing.map(c => c.version));
+          version = maxVer + 1;
+          parentReference = reference;
+        }
+      }
+      
       const newCalc: Calculation = {
-        id: calcId,
+        id: uuid(),
+        reference,
+        status: data.status || 'draft',
+        version,
+        parentReference,
+        userId: data.userId || null,
+        
         productType: data.productType,
-        dimensions: data.dimensions || null,
+        sku: data.sku || null,
+        hsCode: data.hsCode || null,
+        productValue: Number(data.productValue || 0),
+        currency: data.currency || 'GBP',
+        exchangeRate: Number(data.exchangeRate || 1.0),
+        
+        dimensions: data.dimensions ? (typeof data.dimensions === 'string' ? data.dimensions : JSON.stringify(data.dimensions)) : null,
+        roomVolume: data.roomVolume ? Number(data.roomVolume) : null,
+        coolingCapacity: data.coolingCapacity ? Number(data.coolingCapacity) : null,
+        panelQty: data.panelQty ? Number(data.panelQty) : null,
+        suggestedCondenser: data.suggestedCondenser || null,
+        suggestedEvaporator: data.suggestedEvaporator || null,
+        
         countryCode: data.countryCode,
         incoterm: data.incoterm,
         shippingMode: data.shippingMode,
-        productValue: data.productValue || 0,
-        currency: data.currency || 'GBP',
-        freightCost: data.freightCost || 0,
-        insuranceCost: data.insuranceCost || 0,
-        dutyCost: data.dutyCost || 0,
-        vatCost: data.vatCost || 0,
-        otherCharges: data.otherCharges || 0,
-        totalLandedCost: data.totalLandedCost || 0,
+        freightCost: Number(data.freightCost || 0),
+        insuranceCost: Number(data.insuranceCost || 0),
+        portCharges: Number(data.portCharges || 0),
+        clearanceCost: Number(data.clearanceCost || 0),
+        otherCharges: Number(data.otherCharges || 0),
+        transitTime: data.transitTime ? Number(data.transitTime) : null,
+        
+        dutyCost: Number(data.dutyCost || 0),
+        vatCost: Number(data.vatCost || 0),
+        totalLandedCost: Number(data.totalLandedCost || 0),
+        
+        customerName: data.customerName || null,
+        customerCompany: data.customerCompany || null,
+        customerEmail: data.customerEmail || null,
+        customerPhone: data.customerPhone || null,
+        address: data.address || null,
+        websiteSessionId: data.websiteSessionId || null,
+        sourceChannel: data.sourceChannel || 'Website',
+        browserInfo: data.browserInfo || null,
+        ipAddress: data.ipAddress || null,
+        language: data.language || null,
+        pdfUrl: data.pdfUrl || null,
+        
+        savingsSuggestions: data.savingsSuggestions || null,
+        aiRecommendations: data.aiRecommendations || null,
+        formulaSnapshot: data.formulaSnapshot || null,
+        
+        odooLeadId: data.odooLeadId || null,
+        odooQuotationId: data.odooQuotationId || null,
+        odooPartnerId: data.odooPartnerId || null,
+        
         createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
+      
       dbData.calculations.push(newCalc);
       writeDB(dbData);
       return newCalc;
     },
-  },
+    update: async ({ where, data }: { where: { id: string }; data: Partial<Calculation> }) => {
+      if (prisma) return prisma.calculation.update({ where, data: data as any }) as any;
+      const dbData = readDB();
+      const calc = dbData.calculations.find(c => c.id === where.id);
+      if (calc) {
+        Object.assign(calc, data);
+        calc.updatedAt = new Date().toISOString();
+        writeDB(dbData);
+      }
+      return calc || null;
+    }
+  }
 };

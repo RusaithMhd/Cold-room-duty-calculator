@@ -5,7 +5,7 @@ export async function GET() {
   try {
     const users = await db.user.findMany();
     // Strip passwords before returning
-    const safeUsers = users.map(u => ({
+    const safeUsers = users.map((u: any) => ({
       id: u.id,
       name: u.name,
       email: u.email,

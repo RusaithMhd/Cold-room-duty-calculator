@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 export async function GET() {
   try {
     const countries = await db.country.findMany();
-    const rates = countries.map(c => ({
+    const rates = countries.map((c: any) => ({
       countryCode: c.code,
       countryName: c.name,
       dutyRate: c.defaultDutyRate,

@@ -1,9 +1,18 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 
+import { redisCache } from '@/lib/redis';
+
 export async function GET() {
   try {
+    const cached = await redisCache.get<any[]>('coldco_cached_countries');
+    if (cached) {
+      return NextResponse.json(cached);
+    }
+
     const countries = await db.country.findMany();
+    await redisCache.set('coldco_cached_countries', countries, 3600); // 1 hour TTL
+
     return new NextResponse(JSON.stringify(countries), {
       status: 200,
       headers: {

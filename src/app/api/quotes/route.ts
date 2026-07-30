@@ -13,17 +13,18 @@ export async function POST(request: Request) {
 
     let odooResult;
     try {
-      odooResult = await odooService.createCRMLead({
+      odooResult = await odooService.syncLeadAndQuotation({
+        customerId: 'CUS-LEGACY',
+        quoteRef: 'QRF-LEGACY',
         name,
         company: company || '',
         email,
         phone: phone || '',
-        country: country || 'GB',
         message: message || '',
         productType,
         totalCost,
-        breakdown: JSON.stringify(breakdown),
-      });
+        breakdown,
+      } as any);
     } catch (err) {
       odooResult = { success: false };
     }

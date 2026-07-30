@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { odooService } from '@/lib/odoo';
+import { syncService } from '@/services/odoo/sync.service';
 import { db } from '@/lib/db';
+import fs from 'fs';
+import path from 'path';
 
 export async function GET() {
   try {
@@ -17,7 +20,7 @@ export async function POST(request: Request) {
     const { action } = body;
 
     if (action === 'sync_products') {
-      const syncResult = await odooService.syncProducts();
+      const syncResult = await syncService.syncAll();
       return NextResponse.json(syncResult);
     }
 
@@ -30,8 +33,6 @@ export async function POST(request: Request) {
         calculations: await db.calculation.findMany(),
         auditLogs: [{ id: 'a1', action: 'LOGS_CLEARED', details: 'Audit logs cleared by admin', createdAt: new Date().toISOString() }],
       };
-      const fs = require('fs');
-      const path = require('path');
       fs.writeFileSync(path.join(process.cwd(), 'prisma', 'dev.json'), JSON.stringify(dbData, null, 2), 'utf-8');
       return NextResponse.json({ success: true });
     }

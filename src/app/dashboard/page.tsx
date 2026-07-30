@@ -25,7 +25,7 @@ import {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { calculatedCosts, productType, country, importDetails, productValue, config, hmrcLookup, resetCalculator, currentUser } = useCalculatorStore();
+  const { calculatedCosts, productType, country, importDetails, productValue, config, hmrcLookup, resetCalculator, currentUser, calculationRef, calculationVersion } = useCalculatorStore();
   
   const [mounted, setMounted] = useState(false);
   const [showQuoteModal, setShowQuoteModal] = useState(false);
@@ -39,13 +39,13 @@ export default function DashboardPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [soNumber, setSoNumber] = useState('');
-  const [quoteRef, setQuoteRef] = useState('');
-
-  const generateQuoteRef = () => {
+  const [quoteRef] = useState(() => {
+    const ref = useCalculatorStore.getState().calculationRef;
+    if (ref) return ref;
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const random = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
     return `QRF-CCUK-${random}`;
-  };
+  });
 
   useEffect(() => {
     if (!currentUser) {
@@ -54,7 +54,7 @@ export default function DashboardPage() {
   }, [currentUser, router]);
 
   useEffect(() => {
-    setMounted(true);
+    Promise.resolve().then(() => setMounted(true));
     if (!calculatedCosts) {
       useCalculatorStore.getState().calculateLandedCost();
     }
@@ -164,7 +164,7 @@ export default function DashboardPage() {
               £{costs.totalLandedCostGBP.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </h1>
             <p className="text-[14px] text-[#64748B] mt-3">
-              Estimate details for: <span className="font-semibold text-[#1E293B]">{productType}</span> imported from <span className="font-semibold text-[#1E293B]">{country?.name || 'Italy'}</span>
+              Estimate Ref: <span className="font-mono font-bold text-[#145E36]">{quoteRef} (v{calculationVersion})</span> • Category: <span className="font-semibold text-[#1E293B]">{productType}</span> imported from <span className="font-semibold text-[#1E293B]">{country?.name || 'Italy'}</span>
             </p>
 
             <div className="mt-6 flex justify-center gap-3 no-print">
@@ -422,7 +422,7 @@ export default function DashboardPage() {
             <span className="font-bold block">Statement Date</span>
             <span className="text-slate-600 block mt-1">{new Date().toLocaleDateString('en-GB')}</span>
             <span className="font-bold block mt-3">Reference ID</span>
-            <span className="text-slate-600 block mt-1">EST-{Math.floor(100000 + Math.random() * 900000)}</span>
+            <span className="text-slate-600 block mt-1">{quoteRef}</span>
           </div>
         </div>
 
