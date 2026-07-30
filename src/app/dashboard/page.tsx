@@ -25,7 +25,7 @@ import {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { calculatedCosts, productType, country, importDetails, productValue, config, hmrcLookup, resetCalculator, currentUser, calculationRef, calculationVersion } = useCalculatorStore();
+  const { calculatedCosts, productType, country, importDetails, productValue, config, hmrcLookup, resetCalculator, currentUser, isHydrated, calculationRef, calculationVersion } = useCalculatorStore();
   
   const [mounted, setMounted] = useState(false);
   const [showQuoteModal, setShowQuoteModal] = useState(false);
@@ -48,10 +48,10 @@ export default function DashboardPage() {
   });
 
   useEffect(() => {
-    if (!currentUser) {
+    if (isHydrated && !currentUser) {
       router.push('/login');
     }
-  }, [currentUser, router]);
+  }, [isHydrated, currentUser, router]);
 
   useEffect(() => {
     Promise.resolve().then(() => setMounted(true));
@@ -60,7 +60,7 @@ export default function DashboardPage() {
     }
   }, [calculatedCosts]);
 
-  if (!mounted) return null;
+  if (!mounted || !isHydrated) return null;
 
   const costs = calculatedCosts || {
     customsValueGBP: 5150,

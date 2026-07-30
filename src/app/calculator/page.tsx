@@ -41,6 +41,7 @@ export default function CalculatorPage() {
     setHmrcLookup,
     calculateLandedCost,
     currentUser,
+    isHydrated,
     calculationRef,
     setCalculationRef,
     setCalculationVersion,
@@ -54,10 +55,10 @@ export default function CalculatorPage() {
   const [countrySearch, setCountrySearch] = useState('');
 
   useEffect(() => {
-    if (!currentUser) {
+    if (isHydrated && !currentUser) {
       router.push('/login');
     }
-  }, [currentUser, router]);
+  }, [isHydrated, currentUser, router]);
 
   useEffect(() => {
     async function loadData() {
@@ -178,11 +179,13 @@ export default function CalculatorPage() {
     c.code.toLowerCase().includes(countrySearch.toLowerCase())
   );
 
-  if (!currentUser) {
+  if (!isHydrated || !currentUser) {
     return (
       <div className="min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center p-6">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#145E36]"></div>
-        <p className="text-[13px] text-[#64748B] mt-4 font-medium">Redirecting to login...</p>
+        <p className="text-[13px] text-[#64748B] mt-4 font-medium">
+          {!isHydrated ? 'Loading session...' : 'Redirecting to login...'}
+        </p>
       </div>
     );
   }

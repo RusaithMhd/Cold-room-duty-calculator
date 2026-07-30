@@ -359,25 +359,26 @@ export const useCalculatorStore = create<CalculatorState>()(
       productValueGBP: calc.productValue,
       totalLandedCostGBP: calc.totalLandedCost
     }
+  })
+}),
+{
+  name: 'cold-room-calculator-storage',
+  partialize: (state) => ({
+    currentUser: state.currentUser,
+    userRole: state.userRole,
+    productType: state.productType,
+    config: state.config,
+    country: state.country,
+    importDetails: state.importDetails,
+    productValue: state.productValue,
+    hmrcLookup: state.hmrcLookup,
+    calculatedCosts: state.calculatedCosts,
+    calculationRef: state.calculationRef,
+    calculationVersion: state.calculationVersion,
   }),
-  {
-    name: 'cold-room-calculator-storage',
-    partialize: (state) => ({
-      currentUser: state.currentUser,
-      userRole: state.userRole,
-      productType: state.productType,
-      config: state.config,
-      country: state.country,
-      importDetails: state.importDetails,
-      productValue: state.productValue,
-      hmrcLookup: state.hmrcLookup,
-      calculatedCosts: state.calculatedCosts,
-      calculationRef: state.calculationRef,
-      calculationVersion: state.calculationVersion,
-    }),
-    onRehydrateStorage: () => (state) => {
-      state?.setHydrated(true);
-    },
-  }
-  )
+  onRehydrateStorage: () => (state) => {
+    state?.setHydrated(true);
+  },
+}
+)
 );

@@ -31,16 +31,17 @@ import { useRouter } from 'next/navigation';
 
 export default function AdminPage() {
   const router = useRouter();
-  const { loadCalculation, userRole, currentUser, addToast, showConfirm } = useCalculatorStore();
+  const { loadCalculation, userRole, currentUser, isHydrated, addToast, showConfirm } = useCalculatorStore();
 
   useEffect(() => {
+    if (!isHydrated) return;
     if (!currentUser) {
       router.push('/login');
     } else if (currentUser.role !== 'admin' && currentUser.role !== 'sales') {
       addToast('Admin Console access is restricted.', 'error');
       router.push('/calculator');
     }
-  }, [currentUser, router]);
+  }, [isHydrated, currentUser, router, addToast]);
 
   const [activeTab, setActiveTab] = useState<'analytics' | 'logs' | 'queue' | 'products' | 'countries' | 'calculations' | 'users' | 'categories'>('analytics');
   const [logs, setLogs] = useState<any[]>([]);
@@ -498,11 +499,13 @@ export default function AdminPage() {
 
   const stats = getAnalyticsStats();
 
-  if (!currentUser) {
+  if (!isHydrated || !currentUser) {
     return (
       <div className="min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center p-6">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#145E36]"></div>
-        <p className="text-[13px] text-[#64748B] mt-4 font-medium">Redirecting...</p>
+        <p className="text-[13px] text-[#64748B] mt-4 font-medium">
+          {!isHydrated ? 'Loading session...' : 'Redirecting...'}
+        </p>
       </div>
     );
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCalculatorStore } from '@/lib/store';
 import Navbar from '@/components/layout/Navbar';
@@ -11,11 +11,21 @@ import { ShieldAlert, LogIn, Mail, Lock } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginUser, addToast } = useCalculatorStore();
+  const { loginUser, addToast, currentUser, isHydrated } = useCalculatorStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isHydrated && currentUser) {
+      if (currentUser.role === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push('/calculator');
+      }
+    }
+  }, [isHydrated, currentUser, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
