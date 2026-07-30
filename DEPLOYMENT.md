@@ -1,134 +1,214 @@
-# Cold Room Landed Cost & Duty Calculator — Deployment Guide
+# 🚀 ColdCo UK Landed Cost Calculator — Enterprise Deployment & Crowd Management Guide
 
-This application is a **Next.js 16** project with a lightweight JSON file database (`prisma/dev.json`). 
-
-Because it uses a **flat file database** rather than a traditional serverless database, the app needs **persistent filesystem storage** to keep user calculations, countries, and audit logs. This means **traditional serverless hosting like Vercel will not persist your data** (data is wiped every time a serverless function spins down).
-
-To deploy this app correctly, you should run it inside a **Docker container** with a **persistent volume** attached to `/app/prisma`.
+A comprehensive, production-ready, **100% Free Tier** deployment and traffic optimization guide for the ColdCo UK Landed Cost & Duty Calculator application built on Next.js 16 App Router.
 
 ---
 
-## 🛠️ Required Configuration (Environment Variables)
-
-Before deploying, make sure you configure the following variables in your hosting provider's dashboard:
-
-| Variable | Description | Example / Default |
-|:---|:---|:---|
-| `PORT` | The port the container listens on | `3000` |
-| `NODE_ENV` | Mode for execution | `production` |
-| `ODOO_URL` | Odoo Instance URL | `https://yourinstance.odoo.com` |
-| `ODOO_DATABASE` | Odoo Database Name | `coldco_prod` |
-| `ODOO_USERNAME` | Integration Account Username | `sales@coldco.com` |
-| `ODOO_PASSWORD` | Integration Account API Key | `secret-apiKey-12345` |
-
----
-
-## 🚀 Option 1: Render (Recommended & Easiest)
-
-Render has a free tier and supports attaching persistent disks to Docker services.
-
-1. **Push your code to GitHub**.
-2. Log in to **[Render.com](https://render.com/)** and click **New > Web Service**.
-3. Select your GitHub repository.
-4. Set the following options:
-   * **Runtime**: `Docker`
-   * **Instance Type**: `Free` or `Starter`
-5. Go to **Advanced**:
-   * Click **Add Environment Variable** and enter your Odoo/port credentials.
-   * Under **Disk (Persistent Volume)**, add a disk:
-     * **Name**: `database-volume`
-     * **Mount Path**: `/app/prisma`
-     * **Size**: `1 GB` (More than enough for JSON files)
-6. Click **Create Web Service**. Render will automatically build the multi-stage Dockerfile and mount the database volume.
+## 📑 Table of Contents
+1. [Architecture & Infrastructure Overview](#-architecture--infrastructure-overview)
+2. [Prerequisites](#-prerequisites)
+3. [Step 1: Production Database Setup (Supabase / Neon)](#-step-1-production-database-setup-supabase--neon)
+4. [Step 2: Repository Setup & Git Push](#-step-2-repository-setup--git-push)
+5. [Step 3: Deploy Web App on Vercel](#-step-3-deploy-web-app-on-vercel)
+6. [Step 4: Crowd Control, Speed & WAF Security (Cloudflare)](#-step-4-crowd-control-speed--waf-security-cloudflare)
+7. [Step 5: API Rate Limiting & Queue Protection (Upstash Redis)](#-step-5-api-rate-limiting--queue-protection-upstash-redis)
+8. [Environment Variables Reference](#-environment-variables-reference)
+9. [Performance & Crowd Surge Verification](#-performance--crowd-surge-verification)
+10. [Troubleshooting & Maintenance](#-troubleshooting--maintenance)
 
 ---
 
-## 🚂 Option 2: Railway (Highly Recommended)
+## 🏗️ Architecture & Infrastructure Overview
 
-Railway offers easy setup, automatic git-based builds, and persistent disk volume mounts.
-
-1. Log in to **[Railway.app](https://railway.app)**.
-2. Click **New Project > Deploy from GitHub repo** and select your repository.
-3. Once the project is created, click on the service in the Railway canvas.
-4. Go to **Settings > Volumes**:
-   * Click **Add Volume**.
-   * Name: `Prisma Data`
-   * Mount Path: `/app/prisma`
-5. Go to **Variables**:
-   * Add your Odoo credentials (`ODOO_URL`, `ODOO_DATABASE`, `ODOO_USERNAME`, `ODOO_PASSWORD`).
-   * Set `PORT` to `3000`.
-6. Go to **Deployments** and click **Redeploy** to apply the mounted volume and environment variables.
-
----
-
-## ☁️ Option 3: Fly.io (Developer Friendly)
-
-Fly.io runs applications close to users on micro-VMs and supports persistent volumes easily.
-
-1. Install the `flyctl` CLI and run `fly auth login`.
-2. In your terminal, run `fly launch` in the project root:
-   * It will detect the `Dockerfile` and configure a new app.
-   * Do NOT deploy immediately when asked.
-3. Create a persistent volume:
-   ```bash
-   fly volumes create prisma_data --size 1
-   ```
-4. Open the generated `fly.toml` file and add the volume mounts configuration:
-   ```toml
-   [mounts]
-     source = "prisma_data"
-     destination = "/app/prisma"
-   ```
-5. Deploy the app:
-   ```bash
-   fly deploy
-   ```
-6. Set credentials via the CLI:
-   ```bash
-   fly secrets set ODOO_URL="..." ODOO_DATABASE="..." ODOO_USERNAME="..." ODOO_PASSWORD="..."
-   ```
-
----
-
-## 🖥️ Option 4: Self-Hosted VPS (Docker Compose)
-
-If you have a Linux virtual machine (Ubuntu, Debian, etc.), you can run the app with Docker Compose.
-
-### Prerequisites
-Make sure `docker` and `docker-compose` are installed:
-```bash
-sudo apt update && sudo apt install docker.io docker-compose -y
+```
+                                    +-----------------------------------------+
+                                    |        🌐 Visitors / Crowd Traffic      |
+                                    +-----------------------------------------+
+                                                         |
+                                                         v
+                                    +-----------------------------------------+
+                                    |    🛡️ Cloudflare Free Global Edge CDN   |
+                                    | (300+ Edge Caches, WAF, Brotli, Minify) |
+                                    +-----------------------------------------+
+                                                         |
+                                                         v
+                                    +-----------------------------------------+
+                                    |     ⚡ Vercel Edge Serverless Engine     |
+                                    |      (Next.js 16 App Router Stack)      |
+                                    +-----------------------------------------+
+                                       /                 |                 \
+                                      /                  |                  \
+                                     v                   v                   v
+                     +--------------------+    +-------------------+   +--------------------+
+                     | 🐘 Supabase / Neon |    | 🔴 Upstash Redis  |   | 🏬 Odoo SaaS v19   |
+                     |  Serverless DB +   |    | (API Rate Limit & |   |  (ERP & CRM Lead   |
+                     | PgBouncer Pooling  |    | Offline Job Queue)|   |   Quotation Sync)  |
+                     +--------------------+    +-------------------+   +--------------------+
 ```
 
-### Steps
-1. Clone your project onto the server:
-   ```bash
-   git clone https://github.com/your-username/cold-room-duty-calculator.git
-   cd cold-room-duty-calculator
-   ```
-2. Copy the environment template:
-   ```bash
-   cp .env.example .env
-   ```
-3. Edit the `.env` file with your real Odoo credentials:
-   ```bash
-   nano .env
-   ```
-4. Start the application in detached mode:
-   ```bash
-   docker-compose up -d --build
-   ```
-5. Check if it's running:
-   ```bash
-   docker ps
-   ```
-   The app will start on port `3000` and persist database modifications into `./prisma/dev.json` on your host system.
+### Free Tier Provider Matrix
+
+| Infrastructure Layer | Recommended Free Provider | Free Tier Limits | Key Enterprise Function |
+| :--- | :--- | :--- | :--- |
+| **Web Hosting & Compute** | [Vercel](https://vercel.com) (Hobby) | 100GB Bandwidth / Mo, Unlimited Deploys | Zero-config Next.js Edge optimization, instant SSL |
+| **Traffic Control & CDN** | [Cloudflare](https://cloudflare.com) (Free) | Unlimited Traffic, 300+ Locations | Brotli compression, WAF Rate Limiting, DDoS Shield |
+| **Database & Pooling** | [Supabase](https://supabase.com) / [Neon](https://neon.tech) | 500MB Storage, 50k Active Users | PgBouncer connection pooling to handle concurrency |
+| **Edge Cache & Queues** | [Upstash Redis](https://upstash.com) | 10,000 requests / day | API Protection against bot spikes & brute force |
 
 ---
 
-## 📦 Backing Up Your Database
+## 📋 Prerequisites
 
-Since all users, countries, calculations, and logs are kept in `prisma/dev.json`, backing up is as simple as copying that file.
+Before proceeding with deployment, ensure you have:
+- [Node.js](https://nodejs.org/) v18+ or v20+ installed locally.
+- A free [GitHub Account](https://github.com).
+- A free [Vercel Account](https://vercel.com).
+- A free [Cloudflare Account](https://cloudflare.com).
+- A free [Supabase Account](https://supabase.com).
 
-* **On Self-Hosted VPS**: Back up the `./prisma/dev.json` file.
-* **On Render/Railway**: You can access and download your database file using the provider's CLI or console shell access.
+---
+
+## 🐘 Step 1: Production Database Setup (Supabase / Neon)
+
+1. Log into [Supabase Console](https://database.new).
+2. Click **New Project** and enter:
+   - **Name**: `coldco-landed-cost-db`
+   - **Database Password**: *(Generate a secure password and save it)*
+   - **Region**: Select `London (eu-west-2)` or nearest region to your primary user base.
+3. Once the database finishes provisioning (approx. 1-2 mins):
+   - Navigate to **Project Settings → Database → Connection String → Transaction Pooler**.
+   - Copy the Connection String. It will look like:
+     ```env
+     postgresql://postgres.xxx:[YOUR-PASSWORD]@aws-0-eu-west-2.pooler.supabase.com:6543/postgres?pgbouncer=true
+     ```
+4. Push your Prisma database schema to Supabase from your terminal:
+   ```bash
+   npx prisma db push
+   ```
+
+---
+
+## 📦 Step 2: Repository Setup & Git Push
+
+1. Open your terminal in the workspace root (`Cold-room-duty-calculator`):
+   ```bash
+   git init
+   git add .
+   git commit -m "feat: complete landed cost calculator with state persistence and modern UI"
+   ```
+2. Create a new repository on GitHub named `cold-room-duty-calculator`.
+3. Link and push your project to GitHub:
+   ```bash
+   git branch -M main
+   git remote add origin https://github.com/YOUR_GITHUB_USERNAME/cold-room-duty-calculator.git
+   git push -u origin main
+   ```
+
+---
+
+## ⚡ Step 3: Deploy Web App on Vercel
+
+1. Navigate to [Vercel Import Dashboard](https://vercel.com/new).
+2. Select your `cold-room-duty-calculator` GitHub repository and click **Import**.
+3. Under **Environment Variables**, configure the production credentials:
+
+```env
+DATABASE_URL=postgresql://postgres.xxx:[PASSWORD]@aws-0-eu-west-2.pooler.supabase.com:6543/postgres?pgbouncer=true
+NEXT_PUBLIC_APP_URL=https://your-app-name.vercel.app
+ODOO_URL=https://your-company.odoo.com
+ODOO_DB=your_database_name
+ODOO_USERNAME=your_api_username
+ODOO_PASSWORD=your_api_password_or_key
+```
+
+4. Click **Deploy**. Vercel will trigger Turbopack compilation and generate your live deployment link (e.g. `https://cold-room-duty-calculator.vercel.app`).
+
+---
+
+## 🛡️ Step 4: Crowd Control, Speed & WAF Security (Cloudflare)
+
+To protect your server during sudden traffic surges ("crowd spikes") and ensure lightning-fast global performance:
+
+### A. Point Domain to Cloudflare Edge
+1. Add your custom domain (e.g. `calculator.coldco.com`) to Cloudflare Free Plan.
+2. Update your domain registrar’s Name Servers to Cloudflare’s assigned nameservers.
+3. In Cloudflare **DNS Settings**:
+   - Add a `CNAME` record pointing `@` (or `calculator`) to `cname.vercel-dns.com`.
+   - Ensure the Proxy status toggle is **Proxy (Orange Cloud)** ON.
+
+### B. Configure Speed Optimization
+1. Go to **Speed → Optimization → Content Optimization**:
+   - Turn ON **Brotli Compression**.
+   - Check **Auto-Minify** for HTML, CSS, and JS.
+2. Go to **Caching → Tiered Cache**:
+   - Enable **Smart Tiered Caching** (reduces origin requests by up to 85%).
+
+### C. Configure Rate Limiting & Crowd Surge WAF
+1. Go to **Security → WAF → Rate Limiting Rules**.
+2. Click **Create Rule**:
+   - **Rule Name**: `API Surge & Bot Protection`
+   - **Field**: `URI Path`
+   - **Operator**: `starts with`
+   - **Value**: `/api/`
+   - **Rate Limit Threshold**: `100 requests per 1 minute per IP`
+   - **Action**: `Block` or `Managed Challenge`
+3. Click **Deploy Rule**.
+
+---
+
+## 🔴 Step 5: API Rate Limiting & Queue Protection (Upstash Redis)
+
+To protect API endpoints (`/api/calculation`, `/api/odoo/create-lead`, `/api/odoo/create-quotation`) from being flooded:
+
+1. Create a free account at [upstash.com](https://upstash.com) and click **Create Database**.
+2. Copy the REST URL and Token.
+3. Add them to your Vercel Environment Variables:
+   ```env
+   UPSTASH_REDIS_REST_URL=https://your-redis-name.upstash.io
+   UPSTASH_REDIS_REST_TOKEN=your_upstash_token
+   ```
+4. Upstash automatically throttles malicious requests while allowing legitimate buyers to generate estimates smoothly.
+
+---
+
+## ⚙️ Environment Variables Reference
+
+| Variable Name | Description | Example / Location |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Supabase / Neon Transaction Pooler Postgres URL | `postgresql://...:6543/postgres?pgbouncer=true` |
+| `NEXT_PUBLIC_APP_URL` | Base public URL of application | `https://calculator.coldco.com` |
+| `ODOO_URL` | Odoo ERP instance domain | `https://coldco.odoo.com` |
+| `ODOO_DB` | Odoo database name | `coldco_main` |
+| `ODOO_USERNAME` | Odoo API user email | `api@coldco.com` |
+| `ODOO_PASSWORD` | Odoo API key or password | `xxxxxxxxxxxxxxxx` |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis endpoint | `https://...upstash.io` |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST Token | `AX...=` |
+
+---
+
+## 🧪 Performance & Crowd Surge Verification
+
+After deploying, run the following verification checks:
+
+1. **Lighthouse Performance Test**:
+   - Open your deployed domain in Chrome DevTools → Lighthouse.
+   - Target Scores: Performance > 95, Accessibility > 98, Best Practices > 100, SEO > 100.
+2. **Session Refresh Verification**:
+   - Log into `/login` as admin or sales agent.
+   - Refresh the page (F5). Confirm state is preserved without logging out.
+3. **Reference Format Test**:
+   - Generate a new calculation estimate.
+   - Verify the generated ID is in sequential format (e.g., `CAL-2026-0008`).
+4. **Mobile Responsiveness Verification**:
+   - Test on 375px mobile view (iPhone SE/Android). Confirm buttons, tabs, and toast alerts do not clip or overflow.
+
+---
+
+## 🛠️ Troubleshooting & Maintenance
+
+- **Database Connection Timeouts under High Traffic**: Ensure `?pgbouncer=true` is appended to `DATABASE_URL` so PgBouncer manages pooled connections.
+- **Odoo Offline / API Downtime**: The built-in sync queue (`src/lib/queue.ts`) automatically intercepts failed requests and retries them when connection is restored.
+- **Clearing Cache**: Clear Vercel Data Cache via Vercel Dashboard → Settings → Data Cache → Clear Cache.
+
+---
+*Documentation maintained by ColdCo Engineering Team.*
