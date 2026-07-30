@@ -354,7 +354,7 @@ export function generateBOM(spec: RoomSpecInput, eng: EngineeringCalculations, e
     {
       id: 'bom-1',
       sku: `PIR-PANEL-${spec.wallThickness}MM`,
-      item: `ColdCo Insulated Wall & Ceiling Panels (${spec.wallThickness}mm PIR)`,
+      item: `Coldco Group Insulated Wall & Ceiling Panels (${spec.wallThickness}mm PIR)`,
       description: `High density PIR core, 0.5mm food-safe white steel finish, B-s1,d0 fire class`,
       category: 'Panels',
       manufacturer: 'Coldco Group Panels',
@@ -371,7 +371,7 @@ export function generateBOM(spec: RoomSpecInput, eng: EngineeringCalculations, e
     {
       id: 'bom-2',
       sku: `DOOR-${spec.doorType.toUpperCase().replace(/\s+/g, '-')}`,
-      item: `ColdCo Commercial ${spec.doorType} Refrigeration Door`,
+      item: `Coldco Group Commercial ${spec.doorType} Refrigeration Door`,
       description: `${isFreezer ? 'Heated frame with threshold heater,' : ''} safety internal release handle, magnetic gasket`,
       category: 'Doors',
       manufacturer: 'Coldco Group Door Systems',

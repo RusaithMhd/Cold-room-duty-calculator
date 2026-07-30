@@ -199,7 +199,7 @@ export default function DesignWizardPage() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-[#145E36] border-t-transparent rounded-full animate-spin"></div>
-          <span className="text-sm font-bold text-slate-700">Loading ColdCo Engineering Suite...</span>
+          <span className="text-sm font-bold text-slate-700">Loading Coldco Group Engineering Suite...</span>
         </div>
       </div>
     );
@@ -1161,7 +1161,7 @@ export default function DesignWizardPage() {
               <div className="flex justify-between items-start border-b border-slate-100 pb-3 sticky top-0 bg-white z-10">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[#145E36] text-[10px] font-extrabold uppercase tracking-widest">ColdCo Catalog Suite</span>
+                    <span className="text-[#145E36] text-[10px] font-extrabold uppercase tracking-widest">Coldco Group Catalog Suite</span>
                     <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md">{targetItem.category}</span>
                   </div>
                   <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">
