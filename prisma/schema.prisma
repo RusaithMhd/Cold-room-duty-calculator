@@ -16,17 +16,29 @@ model User {
 }
 
 model Product {
-  id          String   @id @default(uuid())
-  odooId      Int?     @unique
-  name        String
-  category    String
-  sku         String   @unique
-  price       Float
-  currency    String   @default("GBP")
-  imageUrl    String?
-  hsCode      String?
-  stockQty    Int      @default(0)
-  createdAt   DateTime @default(now())
+  id            String   @id @default(uuid())
+  odooId        Int?     @unique
+  name          String
+  sku           String   @unique
+  barcode       String?
+  manufacturer  String?
+  brand         String?
+  model         String?
+  description   String?
+  category      String
+  subCategory   String?
+  price         Float
+  cost          Float    @default(0.0)
+  margin        Float    @default(30.0)
+  currency      String   @default("GBP")
+  imageUrl      String?
+  hsCode        String?
+  stockQty      Int      @default(0)
+  supplier      String?
+  datasheetUrl  String?
+  softDelete    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
 }
 
 model Category {
@@ -46,13 +58,57 @@ model Country {
   defaultVatRate    Float    @default(20.0)
 }
 
+model Customer {
+  id            String   @id @default(uuid())
+  odooId        Int?     @unique
+  companyName   String?
+  contactPerson String
+  email         String   @unique
+  phone         String?
+  address       String?
+  country       String   @default("United Kingdom")
+  vatNumber     String?
+  notes         String?
+  softDelete    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+model Project {
+  id            String   @id @default(uuid())
+  projectRef    String   @unique // e.g. PRJ-2026-0001
+  name          String
+  customerId    String
+  salesEngineer String   @default("ColdCo Lead Engineer")
+  status        String   @default("in_progress") // "in_progress" | "quoted" | "won" | "lost" | "archived"
+  revision      Int      @default(1)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+model EquipmentRule {
+  id            String   @id @default(uuid())
+  name          String
+  minCapacityKw Float
+  maxCapacityKw Float
+  minTempC      Float
+  maxTempC      Float
+  condensingSku String
+  evaporatorSku String
+  controllerSku String
+  refrigerant   String   @default("R449A")
+}
+
 model Calculation {
   id              String   @id @default(uuid())
-  reference       String   // e.g. CAL_XXXXXXXX
-  status          String   @default("draft") // "draft" | "calculated" | "reviewed" | "quote_requested" | "quotation_created" | "sales_order" | "completed" | "archived"
+  reference       String   // e.g. CAL-2026-0001
+  status          String   @default("draft")
   version         Int      @default(1)
-  parentReference String?  // Groups versions of the same calculation together
+  parentReference String?
   userId          String?
+  projectId       String?
+  customerId      String?
   
   // Product Details
   productType     String
@@ -115,6 +171,37 @@ model Calculation {
   @@unique([reference, version])
 }
 
+model Quote {
+  id              String   @id @default(uuid())
+  quoteRef        String   @unique // e.g. QTE-2026-0001
+  customerId      String
+  projectId       String?
+  calculationRef String?
+  odooId          Int?     @unique
+  status          String   @default("draft") // "draft" | "sent" | "accepted" | "rejected" | "synced"
+  totalCost       Float
+  totalMargin     Float    @default(0.0)
+  terms           String?
+  validityDays    Int      @default(30)
+  signatureData   String?  // E-signature payload
+  pdfUrl          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+}
+
+model QuoteItem {
+  id          String   @id @default(uuid())
+  quoteId     String
+  productSku  String
+  description String?
+  qty         Int
+  unitPrice   Float
+  costPrice   Float    @default(0.0)
+  discount    Float    @default(0.0)
+  vatRate     Float    @default(20.0)
+  lineTotal   Float
+}
+
 model QueueJob {
   id           String   @id @default(uuid())
   type         String   // "crm_lead" | "sale_order" | "customer" | "all"
@@ -146,32 +233,5 @@ model Currency {
   id        String   @id @default(uuid())
   code      String   @unique // e.g. "GBP", "EUR"
   rate      Float
-}
-
-model Customer {
-  id        String   @id @default(uuid())
-  odooId    Int?     @unique
-  name      String
-  company   String?
-  email     String   @unique
-  phone     String?
-  createdAt DateTime @default(now())
-}
-
-model Quote {
-  id         String   @id @default(uuid())
-  customerId String
-  odooId     Int?     @unique
-  status     String   @default("draft")
-  totalCost  Float
-  createdAt  DateTime @default(now())
-}
-
-model QuoteItem {
-  id         String   @id @default(uuid())
-  quoteId    String
-  productSku String
-  qty        Int
-  unitPrice  Float
 }
 

@@ -5,539 +5,360 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import { useCalculatorStore } from '@/lib/store';
-import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
-import dynamic from 'next/dynamic';
-
-const CostPieChart = dynamic(() => import('@/components/calculator/CostPieChart'), {
-  ssr: false,
-  loading: () => <div className="h-full w-full flex items-center justify-center text-slate-400 text-xs">Loading chart...</div>
-});
 import { 
-  Printer, 
-  RefreshCw, 
-  Send,
-  CheckCircle,
-  HelpCircle,
-  TrendingDown,
-  FileText
+  BarChart3, 
+  Calculator, 
+  FolderKanban, 
+  Users, 
+  Package, 
+  FileText, 
+  Plus, 
+  ArrowUpRight, 
+  TrendingUp, 
+  CheckCircle2, 
+  Clock, 
+  Zap, 
+  ShieldCheck, 
+  Layers, 
+  ChevronRight,
+  Boxes,
+  Activity
 } from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { calculatedCosts, productType, country, importDetails, productValue, config, hmrcLookup, resetCalculator, currentUser, isHydrated, calculationRef, calculationVersion } = useCalculatorStore();
-  
+  const store = useCalculatorStore();
   const [mounted, setMounted] = useState(false);
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
-  const [quoteForm, setQuoteForm] = useState({
-    name: '',
-    company: '',
-    email: '',
-    phone: '',
-    message: ''
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [soNumber, setSoNumber] = useState('');
-  const [quoteRef] = useState(() => {
-    const ref = useCalculatorStore.getState().calculationRef;
-    if (ref) return ref;
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const random = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    return `QRF-CCUK-${random}`;
-  });
 
   useEffect(() => {
-    if (isHydrated && !currentUser) {
+    if (store.isHydrated && !store.currentUser) {
       router.push('/login');
     }
-  }, [isHydrated, currentUser, router]);
+  }, [store.isHydrated, store.currentUser, router]);
 
   useEffect(() => {
-    Promise.resolve().then(() => setMounted(true));
-    if (!calculatedCosts) {
-      useCalculatorStore.getState().calculateLandedCost();
-    }
-  }, [calculatedCosts]);
+    setMounted(true);
+  }, [store.isHydrated]);
 
-  if (!mounted || !isHydrated) return null;
+  if (!mounted || !store.isHydrated || !store.currentUser) return null;
 
-  const costs = calculatedCosts || {
-    customsValueGBP: 5150,
-    dutyGBP: 113.3,
-    vatGBP: 1080,
-    freightGBP: 1200,
-    insuranceGBP: 150,
-    portChargesGBP: 250,
-    clearanceGBP: 120,
-    otherChargesGBP: 0,
-    productValueGBP: 5000,
-    totalLandedCostGBP: 7913.3
-  };
-
-  // Recharts data with muted, soft colors
-  const chartData = [
-    { name: 'Product Value', value: costs.productValueGBP, color: '#145E36' },
-    { name: 'Freight & Cargo', value: costs.freightGBP + costs.insuranceGBP, color: '#3A7080' },
-    { name: 'UK Customs Duty', value: costs.dutyGBP, color: '#F59E0B' },
-    { name: 'Import VAT', value: costs.vatGBP, color: '#16A34A' },
-    { name: 'Clearing & Ports', value: costs.portChargesGBP + costs.clearanceGBP + costs.otherChargesGBP, color: '#64748B' },
+  // Key KPI Statistics
+  const stats = [
+    { name: 'Active Projects', value: '14', change: '+2 this month', icon: FolderKanban, color: 'text-[#145E36] bg-[#145E36]/10' },
+    { name: 'Quote Pipeline', value: '£163,440', change: '3 Open Proposals', icon: FileText, color: 'text-emerald-700 bg-emerald-50' },
+    { name: 'Engineered Duty', value: '142.5 kW', change: 'Avg 10.2 kW/room', icon: Zap, color: 'text-amber-700 bg-amber-50' },
+    { name: 'Catalog Store', value: '84 Items', change: '6 Categories', icon: Package, color: 'text-blue-700 bg-blue-50' },
   ];
 
-  const handleQuoteSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/request-quote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...quoteForm,
-          quoteRef,
-          productType,
-          totalCost: costs.totalLandedCostGBP,
-          breakdown: costs
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSubmitted(true);
-        setSoNumber(data.orderId || '');
-      } else {
-        console.error(data.error);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  // Savings suggestions
-  const savingsSuggestions = [];
-  if (importDetails.incoterm === 'EXW') {
-    savingsSuggestions.push({
-      title: 'Transition to FOB terms',
-      desc: 'FOB agreements transfer export cargo handling to the manufacturer, saving 5-10% of freight setup costs.'
-    });
-  }
-  if (importDetails.shippingMode === 'Air') {
-    savingsSuggestions.push({
-      title: 'Utilize Sea Freight scheduling',
-      desc: 'Replacing express air haulage with sea transit cuts transport costs up to 60%.'
-    });
-  }
-  if (country?.hasTradeAgreement && costs.dutyGBP > 0) {
-    savingsSuggestions.push({
-      title: 'Apply GSP Origin status',
-      desc: 'Request origin verification documents from the seller to reduce duty percentages to 0%.'
-    });
-  }
-  if (savingsSuggestions.length === 0) {
-    savingsSuggestions.push({
-      title: 'LCL Container consolidation',
-      desc: 'Combine minor cargo pieces into LCL logistics runs to divide port clearance fees.'
-    });
-  }
-
-  if (!currentUser) {
-    return (
-      <div className="min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center p-6">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#145E36]"></div>
-        <p className="text-[13px] text-[#64748B] mt-4 font-medium">Redirecting to login...</p>
-      </div>
-    );
-  }
+  // Recent Commercial Projects
+  const recentProjects = [
+    { id: 'PRJ-2026-001', name: 'Apex London Logistics Chiller', customer: 'Apex Cold Logistics Ltd', specs: '12m × 8m × 4m (-20°C)', duty: '24.5 kW', quote: '£41,400.00', status: 'In Progress', statusColor: 'bg-amber-100 text-amber-800' },
+    { id: 'PRJ-2026-002', name: 'Berlin Deep Freeze Plant', customer: 'Fresh Harvest Foods GmbH', specs: '20m × 12m × 5m (-25°C)', duty: '68.0 kW', quote: '£94,680.00', status: 'Quoted', statusColor: 'bg-blue-100 text-blue-800' },
+    { id: 'PRJ-2026-003', name: 'Milan Artisanal Gelato Storage', customer: 'Milano Gelato Imports SRL', specs: '8m × 6m × 3.5m (+2°C)', duty: '14.2 kW', quote: '£27,360.00', status: 'Won', statusColor: 'bg-emerald-100 text-emerald-800' },
+  ];
 
   return (
-    <div className="flex-1 flex flex-col min-h-screen bg-[#FAFAFA] pb-24 md:pb-8">
-      {/* SCREEN ONLY CONTENT */}
-      <div className="print:hidden flex flex-col flex-1">
-        <Navbar />
+    <div className="min-h-screen bg-slate-50/70 text-slate-900 selection:bg-[#145E36] selection:text-white pb-12">
+      <Navbar />
 
-        <main className="flex-1 container mx-auto max-w-[1024px] px-6 pt-12">
-          
-          {/* Cost Summary Header */}
-          <div className="text-center mb-12">
-            <span className="text-[13px] font-semibold text-[#64748B] uppercase tracking-wider">Estimated Landed Cost</span>
-            <h1 className="text-[48px] font-bold text-[#1E293B] tracking-tight mt-2 leading-none">
-              £{costs.totalLandedCostGBP.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        {/* Welcome Executive Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200 p-5 sm:p-6 rounded-3xl shadow-sm">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-[#145E36] text-xs font-extrabold uppercase tracking-widest">Engineering Command Center</span>
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Welcome, {store.currentUser.name}
             </h1>
-            <p className="text-[14px] text-[#64748B] mt-3">
-              Estimate Ref: <span className="font-mono font-bold text-[#145E36]">{quoteRef} (v{calculationVersion})</span> • Category: <span className="font-semibold text-[#1E293B]">{productType}</span> imported from <span className="font-semibold text-[#1E293B]">{country?.name || 'Italy'}</span>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+              ColdCo thermodynamic heat load calculations, equipment selection, and quote management.
             </p>
+          </div>
 
-            <div className="mt-6 flex justify-center gap-3 no-print">
-              <Button variant="secondary" onClick={() => window.print()} className="h-10 px-4">
-                <Printer className="h-4 w-4" />
-                Print / PDF
-              </Button>
-              <Button 
-                variant="primary" 
-                onClick={() => {
-                  resetCalculator();
-                  router.push('/calculator');
-                }}
-                className="h-10 px-4"
+          <Link
+            href="/design-wizard"
+            className="w-full md:w-auto px-5 py-3 bg-[#145E36] hover:bg-[#0E4226] text-white rounded-2xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
+          >
+            <Plus className="h-4 w-4" /> New Cold Room Design
+          </Link>
+        </div>
+
+        {/* MOBILE VIEW: Quick 1-Tap Touch Access Grid (Shown on < 768px) */}
+        <div className="block md:hidden space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href="/design-wizard"
+              className="p-4 bg-[#145E36] text-white rounded-2xl shadow-sm flex flex-col justify-between h-28 cursor-pointer"
+            >
+              <div className="flex justify-between items-start">
+                <div className="p-2 bg-white/20 rounded-xl">
+                  <Calculator className="h-5 w-5" />
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-white/80" />
+              </div>
+              <div>
+                <h4 className="text-sm font-extrabold">Design Studio</h4>
+                <p className="text-[10px] text-emerald-100">Calculations & BOM</p>
+              </div>
+            </Link>
+
+            <Link
+              href="/projects"
+              className="p-4 bg-emerald-700 text-white rounded-2xl shadow-sm flex flex-col justify-between h-28 cursor-pointer"
+            >
+              <div className="flex justify-between items-start">
+                <div className="p-2 bg-white/20 rounded-xl">
+                  <FolderKanban className="h-5 w-5" />
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-white/80" />
+              </div>
+              <div>
+                <h4 className="text-sm font-extrabold">Projects</h4>
+                <p className="text-[10px] text-emerald-100">14 Active Projects</p>
+              </div>
+            </Link>
+
+            <Link
+              href="/catalog"
+              className="p-4 bg-blue-700 text-white rounded-2xl shadow-sm flex flex-col justify-between h-28 cursor-pointer"
+            >
+              <div className="flex justify-between items-start">
+                <div className="p-2 bg-white/20 rounded-xl">
+                  <Package className="h-5 w-5" />
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-white/80" />
+              </div>
+              <div>
+                <h4 className="text-sm font-extrabold">Catalog</h4>
+                <p className="text-[10px] text-blue-100">84 Inventory Items</p>
+              </div>
+            </Link>
+
+            <Link
+              href="/quotes"
+              className="p-4 bg-slate-800 text-white rounded-2xl shadow-sm flex flex-col justify-between h-28 cursor-pointer"
+            >
+              <div className="flex justify-between items-start">
+                <div className="p-2 bg-white/20 rounded-xl">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-white/80" />
+              </div>
+              <div>
+                <h4 className="text-sm font-extrabold">Quotes</h4>
+                <p className="text-[10px] text-slate-300">£163.4k Pipeline</p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Mobile KPI Cards (2x2) */}
+          <div className="grid grid-cols-2 gap-3">
+            {stats.map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
+                <div key={idx} className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase">{stat.name}</span>
+                    <Icon className="h-3.5 w-3.5 text-[#145E36]" />
+                  </div>
+                  <h3 className="text-lg font-black text-slate-900">{stat.value}</h3>
+                  <span className="text-[9.5px] text-slate-500 block">{stat.change}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Mobile Active Projects List */}
+          <div className="bg-white border border-slate-200 p-4 rounded-2xl space-y-3">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+              <h3 className="text-sm font-extrabold text-slate-900">Active Commercial Projects</h3>
+              <Link href="/projects" className="text-xs font-bold text-[#145E36]">View All</Link>
+            </div>
+
+            <div className="space-y-3">
+              {recentProjects.map((prj) => (
+                <div key={prj.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <span className="font-mono text-[11px] font-bold text-[#145E36] block">{prj.id}</span>
+                      <h4 className="text-xs font-bold text-slate-900">{prj.name}</h4>
+                      <p className="text-[11px] text-slate-500">{prj.customer}</p>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase ${prj.statusColor}`}>
+                      {prj.status}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center pt-2 border-t border-slate-200/60 text-xs">
+                    <span className="font-mono text-[#145E36] font-bold">{prj.duty} ({prj.specs.split(' ')[3] || ''})</span>
+                    <span className="font-extrabold text-emerald-700 font-mono">{prj.quote}</span>
+                  </div>
+
+                  <Link
+                    href="/design-wizard"
+                    className="w-full py-2 bg-[#145E36] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition"
+                  >
+                    Open Studio <ChevronRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* DESKTOP VIEW: High-Density Layout (Shown on >= 768px) */}
+        <div className="hidden md:block space-y-6">
+          {/* Executive KPI Stats Bar */}
+          <div className="grid grid-cols-4 gap-4">
+            {stats.map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
+                <div key={idx} className="bg-white border border-slate-200 p-5 rounded-3xl shadow-2xs space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{stat.name}</span>
+                    <div className={`p-2 rounded-xl ${stat.color}`}>
+                      <Icon className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-black text-slate-900 tracking-tight">{stat.value}</h3>
+                    <span className="text-[11px] font-semibold text-slate-500 mt-0.5 block">{stat.change}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Quick Launch Suite (One-Click Modules) */}
+          <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <Activity className="h-5 w-5 text-[#145E36]" /> Commercial System Launchpad
+              </h3>
+              <span className="text-xs text-slate-500 font-medium">Quick Access Modules</span>
+            </div>
+
+            <div className="grid grid-cols-4 gap-3">
+              <Link
+                href="/design-wizard"
+                className="p-4 bg-slate-50 hover:bg-[#145E36]/5 border border-slate-200/90 hover:border-[#145E36]/30 rounded-2xl transition group"
               >
-                <RefreshCw className="h-4 w-4" />
-                Recalculate
-              </Button>
+                <div className="flex justify-between items-start mb-2">
+                  <div className="p-2 rounded-xl bg-[#145E36]/10 text-[#145E36]">
+                    <Calculator className="h-5 w-5" />
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#145E36] transition" />
+                </div>
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#145E36] transition">8-Step Design Studio</h4>
+                <p className="text-xs text-slate-500 mt-1">Thermodynamics, heat load, equipment selection & BOM generator.</p>
+              </Link>
+
+              <Link
+                href="/projects"
+                className="p-4 bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/90 hover:border-emerald-300 rounded-2xl transition group"
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <div className="p-2 rounded-xl bg-emerald-100 text-emerald-800">
+                    <FolderKanban className="h-5 w-5" />
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-700 transition" />
+                </div>
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">Project Manager</h4>
+                <p className="text-xs text-slate-500 mt-1">Track active cold room projects, revisions & engineering drawings.</p>
+              </Link>
+
+              <Link
+                href="/catalog"
+                className="p-4 bg-slate-50 hover:bg-blue-50/60 border border-slate-200/90 hover:border-blue-300 rounded-2xl transition group"
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <div className="p-2 rounded-xl bg-blue-100 text-blue-800">
+                    <Package className="h-5 w-5" />
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-blue-700 transition" />
+                </div>
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition">Product Catalog</h4>
+                <p className="text-xs text-slate-500 mt-1">Multi-tier pricing, inventory stock quantities & HS codes.</p>
+              </Link>
+
+              <Link
+                href="/quotes"
+                className="p-4 bg-slate-50 hover:bg-amber-50/60 border border-slate-200/90 hover:border-amber-300 rounded-2xl transition group"
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <div className="p-2 rounded-xl bg-amber-100 text-amber-800">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-amber-700 transition" />
+                </div>
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-700 transition">Quotation Manager</h4>
+                <p className="text-xs text-slate-500 mt-1">Review commercial proposals, PDF exports & Odoo 18 sync.</p>
+              </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
-            {/* Detailed breakdown table */}
-            <div className="md:col-span-2 bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-sm">
-              <h3 className="text-[14px] font-bold text-[#1E293B] uppercase tracking-wider mb-6">Cost Breakdown Table</h3>
-              
-              <table className="w-full text-left text-[14px]">
-                <thead>
-                  <tr className="border-b border-[#E5E7EB] text-[#64748B] font-medium">
-                    <th className="pb-3">Item Category</th>
-                    <th className="pb-3 text-right">Value (GBP)</th>
+          {/* Active Projects Table & Recent Engineering Activity */}
+          <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">Active Commercial Projects</h3>
+                <p className="text-xs text-slate-500">Live projects undergoing thermodynamic engineering & commercial quotation.</p>
+              </div>
+              <Link
+                href="/projects"
+                className="text-xs font-bold text-[#145E36] hover:underline flex items-center gap-1"
+              >
+                View All Projects <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th className="py-3 px-4">Project ID & Title</th>
+                    <th className="py-3 px-4">Customer</th>
+                    <th className="py-3 px-4">Room Dimensions & Temp</th>
+                    <th className="py-3 px-4 text-center">Required Duty</th>
+                    <th className="py-3 px-4 text-right">Quotation Value</th>
+                    <th className="py-3 px-4 text-center">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]/50">
-                  {[
-                    { label: 'Manufacturer Product Value', val: costs.productValueGBP },
-                    { label: 'Shipping & Freight', val: costs.freightGBP },
-                    { label: 'Transit Insurance', val: costs.insuranceGBP },
-                    { label: 'UK Import Duty', val: costs.dutyGBP },
-                    { label: 'Import VAT (Postponed)', val: costs.vatGBP },
-                    { label: 'UK Port & Clearing Fees', val: costs.portChargesGBP + costs.clearanceGBP + costs.otherChargesGBP },
-                  ].map((item, idx) => (
-                    <tr key={idx} className="hover:bg-[#F5F7F8]/40 transition">
-                      <td className="py-3 text-[#1E293B] font-medium">{item.label}</td>
-                      <td className="py-3 text-right text-[#1E293B] font-semibold">£{item.val.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <tbody className="divide-y divide-slate-100">
+                  {recentProjects.map((prj) => (
+                    <tr key={prj.id} className="hover:bg-slate-50 transition">
+                      <td className="py-3 px-4">
+                        <span className="font-mono font-bold text-[#145E36] block">{prj.id}</span>
+                        <span className="font-bold text-slate-900 block mt-0.5">{prj.name}</span>
+                      </td>
+                      <td className="py-3 px-4 text-slate-700 font-medium">{prj.customer}</td>
+                      <td className="py-3 px-4 text-slate-600 font-mono">{prj.specs}</td>
+                      <td className="py-3 px-4 text-center font-bold text-[#145E36]">{prj.duty}</td>
+                      <td className="py-3 px-4 text-right font-extrabold text-emerald-700 font-mono text-sm">{prj.quote}</td>
+                      <td className="py-3 px-4 text-center">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${prj.statusColor}`}>
+                          {prj.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <Link
+                          href="/design-wizard"
+                          className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-[#145E36] font-bold rounded-xl transition text-xs inline-flex items-center gap-1"
+                        >
+                          Open Studio <ChevronRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-
-            {/* Simple Muted Pie Chart */}
-            <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-sm flex flex-col justify-between min-h-[300px]">
-              <h3 className="text-[14px] font-bold text-[#1E293B] uppercase tracking-wider mb-4">Cost Distribution</h3>
-              <div className="flex-1 min-h-[180px] relative">
-                <CostPieChart data={chartData} />
-              </div>
-              
-              <div className="space-y-1.5 mt-4">
-                {chartData.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between text-[12px]">
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                      <span className="text-[#64748B]">{item.name}</span>
-                    </div>
-                    <span className="font-semibold text-[#1E293B]">{((item.value / costs.totalLandedCostGBP) * 100).toFixed(1)}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Timeline representation */}
-          <Card className="mb-10">
-            <h3 className="text-[14px] font-bold text-[#1E293B] uppercase tracking-wider mb-6">Import Transit Timeline</h3>
-            <div className="relative flex flex-col sm:flex-row justify-between gap-6 pl-4 sm:pl-0">
-              <div className="absolute left-1 sm:left-0 top-0 bottom-0 sm:top-1.5 sm:bottom-auto sm:left-2 sm:right-2 h-full sm:h-0.5 bg-[#E5E7EB] -z-10" />
-              {[
-                { title: 'Manufacturer Departure', desc: 'FOB loading and validation.' },
-                { title: 'Logistics Transit', desc: 'Maritime sea freight voyage.' },
-                { title: 'UK Port Customs', desc: 'HMRC declaration and clearing.' },
-                { title: 'ColdCo Delivery', desc: 'Arrives at destination site.' },
-              ].map((step, idx) => (
-                <div key={idx} className="relative z-10 flex sm:flex-col items-start sm:items-center gap-4 sm:gap-2 text-left sm:text-center max-w-[200px]">
-                  <span className="h-5 w-5 rounded-full border-2 border-[#145E36] bg-white flex items-center justify-center text-[10px] font-bold text-[#145E36] shrink-0">
-                    {idx + 1}
-                  </span>
-                  <div>
-                    <span className="text-[13px] font-bold text-[#1E293B] block">{step.title}</span>
-                    <span className="text-[11px] text-[#64748B] block mt-0.5">{step.desc}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Muted savings suggestions & quotation trigger */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <TrendingDown className="h-5 w-5 text-[#16A34A]" />
-                <h3 className="text-[14px] font-bold text-[#1E293B] uppercase tracking-wider">Logistics Savings Options</h3>
-              </div>
-              <div className="space-y-4">
-                {savingsSuggestions.map((sug, idx) => (
-                  <div key={idx} className="p-4 rounded-lg bg-[#F5F7F8] border border-[#E5E7EB]/55">
-                    <h4 className="text-[13px] font-bold text-[#1E293B] mb-1">{sug.title}</h4>
-                    <p className="text-[12px] text-[#64748B] leading-relaxed">{sug.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-[#145E36]/5 border border-[#145E36]/10 rounded-2xl p-6 flex flex-col justify-between no-print">
-              <div>
-                <h3 className="text-[14px] font-bold text-[#1E293B] uppercase tracking-wider mb-2">Request ColdCo Quote</h3>
-                <p className="text-[13px] text-[#64748B] leading-relaxed">
-                  Connect your calculation parameters directly to our support desk to finalize purchase contracts.
-                </p>
-              </div>
-              <Button
-                onClick={() => setShowQuoteModal(true)}
-                className="mt-6 w-full"
-              >
-                <Send className="h-4 w-4" />
-                Request Official Quotation
-              </Button>
-            </div>
-          </div>
-
-        </main>
-
-        {/* Quote Modal */}
-        {showQuoteModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="bg-white border border-[#E5E7EB] w-full max-w-md rounded-2xl p-6 relative animate-slide-in">
-              {/* Reference badge */}
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-[18px] font-bold text-[#1E293B]">Request ColdCo Quotation</h3>
-                <span className="text-[10px] font-bold text-[#145E36] bg-[#145E36]/8 border border-[#145E36]/20 px-2.5 py-1 rounded-full font-mono tracking-widest">
-                  {quoteRef}
-                </span>
-              </div>
-              <p className="text-[13px] text-[#64748B] mb-1">Our sales agent will verify this calculation and update Odoo CRM.</p>
-              <p className="text-[11px] text-[#94A3B8] mb-5">Reference: <span className="font-semibold text-[#3A7080] font-mono">{quoteRef}</span> · Generated by <span className="font-semibold">coldco.com</span></p>
-
-              {submitted ? (
-                <div className="text-center py-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#16A34A]/10 text-[#16A34A] mx-auto mb-4">
-                    <CheckCircle className="h-6 w-6" />
-                  </div>
-                  <h4 className="font-bold text-[#1E293B] mb-1">Quotation Request Submitted!</h4>
-                  <p className="text-[13px] text-[#64748B] mb-3">
-                    Your request has been received and synced to Odoo CRM.
-                  </p>
-                  {/* Unique Reference Card */}
-                  <div className="bg-[#F0FDF4] border border-emerald-200 rounded-xl p-4 mb-3 text-left">
-                    <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">Your Quotation Reference</p>
-                    <p className="text-[20px] font-black text-[#145E36] font-mono tracking-widest">{quoteRef}</p>
-                    <p className="text-[11px] text-[#64748B] mt-1">Issued by <span className="font-semibold">coldco.com</span> · Keep this for your records</p>
-                  </div>
-                  <p className="text-[12px] text-[#64748B]">
-                    Odoo Sale Order: <span className="font-semibold text-[#145E36] font-mono">{soNumber}</span>
-                  </p>
-                  <Button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setShowQuoteModal(false);
-                    }}
-                    className="mt-5 mx-auto"
-                  >
-                    Close Window
-                  </Button>
-                </div>
-              ) : (
-                <form onSubmit={handleQuoteSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-[12px] font-semibold text-[#1E293B] mb-1">Contact Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={quoteForm.name}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, name: e.target.value })}
-                      className="w-full premium-input bg-[#F5F7F8]"
-                      placeholder="Enter name"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-semibold text-[#1E293B] mb-1">Company</label>
-                    <input
-                      type="text"
-                      value={quoteForm.company}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, company: e.target.value })}
-                      className="w-full premium-input bg-[#F5F7F8]"
-                      placeholder="Enter company"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-semibold text-[#1E293B] mb-1">Email Address</label>
-                    <input
-                      type="email"
-                      required
-                      value={quoteForm.email}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, email: e.target.value })}
-                      className="w-full premium-input bg-[#F5F7F8]"
-                      placeholder="john@company.com"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-semibold text-[#1E293B] mb-1">Requirements</label>
-                    <textarea
-                      value={quoteForm.message}
-                      onChange={(e) => setQuoteForm({ ...quoteForm, message: e.target.value })}
-                      className="w-full premium-input bg-[#F5F7F8] h-20 resize-none"
-                      placeholder="Additional specifications..."
-                    />
-                  </div>
-
-                  <div className="flex gap-3 mt-6 pt-4 border-t border-[#E5E7EB]">
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => setShowQuoteModal(false)}
-                      className="w-1/2"
-                    >
-                      Go Back
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={submitting}
-                      className="w-1/2"
-                    >
-                      {submitting ? 'Submitting...' : 'Submit to Odoo'}
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* PRINT ONLY STATEMENT DOCUMENT */}
-      <div className="hidden print:block w-full text-slate-800 font-sans p-10 bg-white">
-        <div className="flex justify-between items-start border-b-2 border-slate-800 pb-6 mb-8">
-          <div>
-            <img 
-              src="/Coldco Logo.png" 
-              alt="ColdCo UK Logo" 
-              className="h-9 w-auto object-contain mb-2"
-            />
-            <span className="text-sm text-slate-500 uppercase tracking-wider block mt-1">Landed Cost Estimate Statement</span>
-          </div>
-          <div className="text-right text-sm">
-            <span className="font-bold block">Statement Date</span>
-            <span className="text-slate-600 block mt-1">{new Date().toLocaleDateString('en-GB')}</span>
-            <span className="font-bold block mt-3">Reference ID</span>
-            <span className="text-slate-600 block mt-1">{quoteRef}</span>
           </div>
         </div>
-
-        {/* Section 1: Specifications */}
-        <div className="mb-8">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-850 border-b border-slate-200 pb-2 mb-4">Equipment & Configuration Specs</h3>
-          <table className="w-full text-sm border-spacing-0">
-            <tbody>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700 w-1/3">Import Item Category</td>
-                <td className="py-2 text-slate-950">{productType}</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">Dimensions Configured</td>
-                <td className="py-2 text-slate-950">{config.length}m (L) x {config.width}m (W) x {config.height}m (H)</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">Panel Insulation Thickness</td>
-                <td className="py-2 text-slate-950">{config.panelThickness} mm</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">Target Operating Temp</td>
-                <td className="py-2 text-slate-950">{config.temperature} °C</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">Computed Volume</td>
-                <td className="py-2 text-slate-950">{(config.length * config.width * config.height).toFixed(2)} m³</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Section 2: Customs Mapping */}
-        <div className="mb-8">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-850 border-b border-slate-200 pb-2 mb-4">Customs & HMRC Tariff Parameters</h3>
-          <table className="w-full text-sm border-spacing-0">
-            <tbody>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700 w-1/3">Manufacturing Country of Origin</td>
-                <td className="py-2 text-slate-950">{country?.name} ({country?.code})</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">Bilateral Trade Agreement</td>
-                <td className="py-2 text-slate-950">{country?.hasTradeAgreement ? 'Yes (Preferential Tariff Eligible)' : 'No (Standard Third Country Tariff)'}</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">HMRC Commodity Code</td>
-                <td className="py-2 text-slate-950">{hmrcLookup.commodityCode}</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">UK Import Duty Rate</td>
-                <td className="py-2 text-slate-950">{hmrcLookup.dutyRate} %</td>
-              </tr>
-              <tr className="border-b border-slate-100">
-                <td className="py-2 font-bold text-slate-700">Import VAT Rate</td>
-                <td className="py-2 text-slate-950">{hmrcLookup.vatRate} %</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Section 3: Detailed Landed Costs Statement */}
-        <div className="mb-8">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-850 border-b border-slate-200 pb-2 mb-4">Landed Cost Calculations Summary</h3>
-          <table className="w-full text-sm border-spacing-0">
-            <thead>
-              <tr className="border-b border-slate-800 text-slate-700">
-                <th className="py-2 text-left font-bold">Cost Element</th>
-                <th className="py-2 text-right font-bold">Amount (GBP)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              <tr>
-                <td className="py-2.5 text-slate-800">Manufacturer Product Price ({productValue.quantity} units)</td>
-                <td className="py-2.5 text-right text-slate-950 font-semibold">£{costs.productValueGBP.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 text-slate-800">Transit Ocean / Air Freight</td>
-                <td className="py-2.5 text-right text-slate-950 font-semibold">£{costs.freightGBP.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 text-slate-800">Transit Cargo Insurance</td>
-                <td className="py-2.5 text-right text-slate-950 font-semibold">£{costs.insuranceGBP.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 text-slate-800">UK Import Customs Duty</td>
-                <td className="py-2.5 text-right text-slate-950 font-semibold">£{costs.dutyGBP.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 text-slate-800">Import VAT (Postponed Accounting)</td>
-                <td className="py-2.5 text-right text-slate-950 font-semibold">£{costs.vatGBP.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 text-slate-800">UK Port Clearance & Handlings</td>
-                <td className="py-2.5 text-right text-slate-950 font-semibold">£{(costs.portChargesGBP + costs.clearanceGBP + costs.otherChargesGBP).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr className="border-t-2 border-slate-800">
-                <td className="py-3 font-bold text-slate-900 text-base">Total Landed Cost Estimation</td>
-                <td className="py-3 text-right font-bold text-[#145E36] text-lg">£{costs.totalLandedCostGBP.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Section 4: Documentations & Restrictions */}
-        <div className="mt-12 p-5 border border-slate-200 rounded-lg bg-slate-50 text-[12px] leading-relaxed text-slate-650">
-          <span className="font-bold text-slate-900 block mb-1">UK Customs Regulations compliance notice</span>
-          <p className="mb-2"><span className="font-semibold text-slate-800">F-Gas Regulations: </span>{hmrcLookup.restrictions}</p>
-          <p><span className="font-semibold text-slate-800">Required Documents: </span>{hmrcLookup.documents}</p>
-        </div>
-
-        <div className="mt-16 text-center text-[11px] text-slate-400 border-t border-slate-200 pt-6">
-          <p>This statement is an estimation of landed customs parameters based on current HMRC guidelines. Actual port handling prices may differ.</p>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }

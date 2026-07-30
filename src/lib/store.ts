@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { calculateEngineering, calculateHeatLoad, selectEquipment, generateBOM } from './engineering-engine';
 
 export interface CalculatorState {
   isHydrated: boolean;
@@ -87,6 +88,29 @@ export interface CalculatorState {
   calculationVersion: number;
   setCalculationRef: (ref: string | null) => void;
   setCalculationVersion: (version: number) => void;
+
+  // Commercial Cold Room Engineering Wizard States
+  wizardStep: number;
+  setWizardStep: (step: number) => void;
+  projectMeta: {
+    projectRef: string;
+    projectName: string;
+    customerName: string;
+    customerEmail: string;
+    siteLocation: string;
+    salesEngineer: string;
+  };
+  updateProjectMeta: (meta: Partial<CalculatorState['projectMeta']>) => void;
+  roomSpec: any; // RoomSpecInput
+  engineering: any; // EngineeringCalculations
+  heatLoad: any; // HeatLoadCalculations
+  equipment: any; // SelectedEquipment
+  bomItems: any[]; // BOMItem[]
+  updateRoomSpec: (spec: any) => void;
+  updateBOMItem: (id: string, updates: any) => void;
+  addBOMItem: (item: any) => void;
+  deleteBOMItem: (id: string) => void;
+  recalculateEngineering: () => void;
 }
 
 const initialConfig = {
@@ -167,6 +191,295 @@ export const useCalculatorStore = create<CalculatorState>()(
   calculationVersion: 1,
   setCalculationRef: (ref) => set({ calculationRef: ref }),
   setCalculationVersion: (version) => set({ calculationVersion: version }),
+
+  // Commercial Engineering Wizard Default States & Handlers
+  wizardStep: 1,
+  setWizardStep: (step) => set({ wizardStep: step }),
+  projectMeta: {
+    projectRef: 'PRJ-2026-0001',
+    projectName: 'ColdCo Commercial Chiller Project',
+    customerName: 'ColdCo Commercial Client',
+    customerEmail: 'sales@coldco.co.uk',
+    siteLocation: 'London, UK',
+    salesEngineer: 'ColdCo Lead Refrigeration Specialist',
+  },
+  updateProjectMeta: (meta) => set((state) => ({ projectMeta: { ...state.projectMeta, ...meta } })),
+  roomSpec: {
+    roomType: 'Chiller',
+    roomShape: 'Rectangle',
+    length: 4.0,
+    width: 3.0,
+    height: 2.6,
+    wallThickness: 100,
+    floorThickness: 100,
+    ceilingThickness: 100,
+    operatingTemp: 2,
+    ambientTemp: 32,
+    relativeHumidity: 85,
+    doorQty: 1,
+    doorType: 'Hinged',
+    lightingRequirement: 'Standard LED',
+    operatingHours: 18,
+    location: 'Indoor',
+    safetyFactor: 15,
+  },
+  engineering: calculateEngineering({
+    roomType: 'Chiller',
+    roomShape: 'Rectangle',
+    length: 4.0,
+    width: 3.0,
+    height: 2.6,
+    wallThickness: 100,
+    floorThickness: 100,
+    ceilingThickness: 100,
+    operatingTemp: 2,
+    ambientTemp: 32,
+    relativeHumidity: 85,
+    doorQty: 1,
+    doorType: 'Hinged',
+    lightingRequirement: 'Standard LED',
+    operatingHours: 18,
+    location: 'Indoor',
+    safetyFactor: 15,
+  }),
+  heatLoad: calculateHeatLoad(
+    {
+      roomType: 'Chiller',
+      roomShape: 'Rectangle',
+      length: 4.0,
+      width: 3.0,
+      height: 2.6,
+      wallThickness: 100,
+      floorThickness: 100,
+      ceilingThickness: 100,
+      operatingTemp: 2,
+      ambientTemp: 32,
+      relativeHumidity: 85,
+      doorQty: 1,
+      doorType: 'Hinged',
+      lightingRequirement: 'Standard LED',
+      operatingHours: 18,
+      location: 'Indoor',
+      safetyFactor: 15,
+    },
+    calculateEngineering({
+      roomType: 'Chiller',
+      roomShape: 'Rectangle',
+      length: 4.0,
+      width: 3.0,
+      height: 2.6,
+      wallThickness: 100,
+      floorThickness: 100,
+      ceilingThickness: 100,
+      operatingTemp: 2,
+      ambientTemp: 32,
+      relativeHumidity: 85,
+      doorQty: 1,
+      doorType: 'Hinged',
+      lightingRequirement: 'Standard LED',
+      operatingHours: 18,
+      location: 'Indoor',
+      safetyFactor: 15,
+    })
+  ),
+  equipment: selectEquipment(
+    {
+      roomType: 'Chiller',
+      roomShape: 'Rectangle',
+      length: 4.0,
+      width: 3.0,
+      height: 2.6,
+      wallThickness: 100,
+      floorThickness: 100,
+      ceilingThickness: 100,
+      operatingTemp: 2,
+      ambientTemp: 32,
+      relativeHumidity: 85,
+      doorQty: 1,
+      doorType: 'Hinged',
+      lightingRequirement: 'Standard LED',
+      operatingHours: 18,
+      location: 'Indoor',
+      safetyFactor: 15,
+    },
+    calculateHeatLoad(
+      {
+        roomType: 'Chiller',
+        roomShape: 'Rectangle',
+        length: 4.0,
+        width: 3.0,
+        height: 2.6,
+        wallThickness: 100,
+        floorThickness: 100,
+        ceilingThickness: 100,
+        operatingTemp: 2,
+        ambientTemp: 32,
+        relativeHumidity: 85,
+        doorQty: 1,
+        doorType: 'Hinged',
+        lightingRequirement: 'Standard LED',
+        operatingHours: 18,
+        location: 'Indoor',
+        safetyFactor: 15,
+      },
+      calculateEngineering({
+        roomType: 'Chiller',
+        roomShape: 'Rectangle',
+        length: 4.0,
+        width: 3.0,
+        height: 2.6,
+        wallThickness: 100,
+        floorThickness: 100,
+        ceilingThickness: 100,
+        operatingTemp: 2,
+        ambientTemp: 32,
+        relativeHumidity: 85,
+        doorQty: 1,
+        doorType: 'Hinged',
+        lightingRequirement: 'Standard LED',
+        operatingHours: 18,
+        location: 'Indoor',
+        safetyFactor: 15,
+      })
+    )
+  ),
+  bomItems: generateBOM(
+    {
+      roomType: 'Chiller',
+      roomShape: 'Rectangle',
+      length: 4.0,
+      width: 3.0,
+      height: 2.6,
+      wallThickness: 100,
+      floorThickness: 100,
+      ceilingThickness: 100,
+      operatingTemp: 2,
+      ambientTemp: 32,
+      relativeHumidity: 85,
+      doorQty: 1,
+      doorType: 'Hinged',
+      lightingRequirement: 'Standard LED',
+      operatingHours: 18,
+      location: 'Indoor',
+      safetyFactor: 15,
+    },
+    calculateEngineering({
+      roomType: 'Chiller',
+      roomShape: 'Rectangle',
+      length: 4.0,
+      width: 3.0,
+      height: 2.6,
+      wallThickness: 100,
+      floorThickness: 100,
+      ceilingThickness: 100,
+      operatingTemp: 2,
+      ambientTemp: 32,
+      relativeHumidity: 85,
+      doorQty: 1,
+      doorType: 'Hinged',
+      lightingRequirement: 'Standard LED',
+      operatingHours: 18,
+      location: 'Indoor',
+      safetyFactor: 15,
+    }),
+    selectEquipment(
+      {
+        roomType: 'Chiller',
+        roomShape: 'Rectangle',
+        length: 4.0,
+        width: 3.0,
+        height: 2.6,
+        wallThickness: 100,
+        floorThickness: 100,
+        ceilingThickness: 100,
+        operatingTemp: 2,
+        ambientTemp: 32,
+        relativeHumidity: 85,
+        doorQty: 1,
+        doorType: 'Hinged',
+        lightingRequirement: 'Standard LED',
+        operatingHours: 18,
+        location: 'Indoor',
+        safetyFactor: 15,
+      },
+      calculateHeatLoad(
+        {
+          roomType: 'Chiller',
+          roomShape: 'Rectangle',
+          length: 4.0,
+          width: 3.0,
+          height: 2.6,
+          wallThickness: 100,
+          floorThickness: 100,
+          ceilingThickness: 100,
+          operatingTemp: 2,
+          ambientTemp: 32,
+          relativeHumidity: 85,
+          doorQty: 1,
+          doorType: 'Hinged',
+          lightingRequirement: 'Standard LED',
+          operatingHours: 18,
+          location: 'Indoor',
+          safetyFactor: 15,
+        },
+        calculateEngineering({
+          roomType: 'Chiller',
+          roomShape: 'Rectangle',
+          length: 4.0,
+          width: 3.0,
+          height: 2.6,
+          wallThickness: 100,
+          floorThickness: 100,
+          ceilingThickness: 100,
+          operatingTemp: 2,
+          ambientTemp: 32,
+          relativeHumidity: 85,
+          doorQty: 1,
+          doorType: 'Hinged',
+          lightingRequirement: 'Standard LED',
+          operatingHours: 18,
+          location: 'Indoor',
+          safetyFactor: 15,
+        })
+      )
+    )
+  ),
+  updateRoomSpec: (newSpec) => {
+    const spec = { ...get().roomSpec, ...newSpec };
+    const eng = calculateEngineering(spec);
+    const heat = calculateHeatLoad(spec, eng);
+    const equip = selectEquipment(spec, heat);
+    const bom = generateBOM(spec, eng, equip);
+    set({ roomSpec: spec, engineering: eng, heatLoad: heat, equipment: equip, bomItems: bom });
+  },
+  recalculateEngineering: () => {
+    const spec = get().roomSpec;
+    const eng = calculateEngineering(spec);
+    const heat = calculateHeatLoad(spec, eng);
+    const equip = selectEquipment(spec, heat);
+    const bom = generateBOM(spec, eng, equip);
+    set({ engineering: eng, heatLoad: heat, equipment: equip, bomItems: bom });
+  },
+  updateBOMItem: (id, updates) => set((state) => ({
+    bomItems: state.bomItems.map((item) => {
+      if (item.id !== id) return item;
+      const newItem = { ...item, ...updates };
+      const discountedUnitPrice = newItem.unitPrice * (1 - (newItem.discount || 0) / 100);
+      newItem.lineTotal = parseFloat((newItem.qty * discountedUnitPrice).toFixed(2));
+      newItem.profit = parseFloat((newItem.lineTotal - newItem.qty * (newItem.cost || 0)).toFixed(2));
+      newItem.margin = newItem.lineTotal > 0 ? parseFloat(((newItem.profit / newItem.lineTotal) * 100).toFixed(1)) : 0;
+      return newItem;
+    })
+  })),
+  addBOMItem: (item) => {
+    set((state) => ({ bomItems: [item, ...state.bomItems] }));
+    get().addToast(`Added ${item.item} to Bill of Materials.`, 'success');
+  },
+  deleteBOMItem: (id) => {
+    const target = get().bomItems.find((i) => i.id === id);
+    set((state) => ({ bomItems: state.bomItems.filter((i) => i.id !== id) }));
+    get().addToast(`Removed ${target?.item || 'Item'} from Bill of Materials.`, 'info');
+  },
 
   setStep: (step) => set({ currentStep: step }),
   nextStep: () => set((state) => ({ currentStep: Math.min(state.currentStep + 1, 7) })),

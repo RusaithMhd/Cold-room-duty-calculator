@@ -1,59 +1,79 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Shield, Calculator, BarChart3, LogOut, LogIn, User } from 'lucide-react';
+import { Menu, X, Shield, Calculator, BarChart3, LogOut, LogIn, User, FolderKanban, Users, Package, FileText, ChevronDown } from 'lucide-react';
 import { useCalculatorStore } from '@/lib/store';
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const { currentUser, logoutUser } = useCalculatorStore();
 
   const isAdmin = currentUser?.role === 'admin';
 
-  // Sales agents only see Calculator + Analytics; Admins also get Admin Console
+  // Clean Corporate Navigation Items
   const navItems = [
-    { name: 'Calculator', href: '/calculator', icon: Calculator },
-    { name: 'Analytics', href: '/dashboard', icon: BarChart3 },
-    ...(isAdmin ? [{ name: 'Admin Console', href: '/admin', icon: Shield }] : []),
+    { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
+    { name: 'Design Studio', href: '/design-wizard', icon: Calculator },
+    { name: 'Projects', href: '/projects', icon: FolderKanban },
+    { name: 'Customers', href: '/customers', icon: Users },
+    { name: 'Catalog', href: '/catalog', icon: Package },
+    { name: 'Quotes', href: '/quotes', icon: FileText },
+    { name: 'Duty Calc', href: '/calculator', icon: Calculator },
+    ...(isAdmin ? [{ name: 'Admin', href: '/admin', icon: Shield }] : []),
   ];
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsProfileOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleLogout = () => {
     logoutUser();
+    setIsProfileOpen(false);
     setIsOpen(false);
     router.push('/login');
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md shadow-xs transition-all">
-      <div className="container mx-auto max-w-[1280px] flex h-16 items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6 md:gap-8">
-          <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-90">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs transition-all">
+      <div className="w-full max-w-[1440px] mx-auto flex h-16 items-center justify-between px-3 sm:px-5 lg:px-8 gap-2 sm:gap-4">
+        {/* Left Side: Brand Logo & Navigation Links */}
+        <div className="flex items-center gap-3 lg:gap-5 xl:gap-6 min-w-0">
+          <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-90 shrink-0">
             <img 
               src="/Coldco Logo.png" 
               alt="ColdCo Logo" 
-              className="h-8 sm:h-9 w-auto object-contain"
+              className="h-7 sm:h-8 lg:h-9 w-auto object-contain"
             />
-            <span className="hidden sm:inline-flex text-[10.5px] font-bold uppercase tracking-wider text-[#145E36] bg-[#145E36]/8 border border-[#145E36]/15 px-2.5 py-0.5 rounded-full">
-              Landed Cost
+            <span className="hidden xl:inline-flex text-[10px] font-extrabold uppercase tracking-wider text-[#145E36] bg-[#145E36]/10 border border-[#145E36]/20 px-2 py-0.5 rounded-full whitespace-nowrap">
+              Engine Suite
             </span>
           </Link>
           
           {currentUser && (
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden md:flex items-center gap-1 xl:gap-1.5 shrink-0">
               {navItems.map((item) => {
                 const isActive = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-xl px-3.5 py-2 text-[13.5px] font-semibold transition ${
+                    className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
                       isActive
-                        ? 'text-[#145E36] bg-[#145E36]/10'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                        ? 'text-[#145E36] bg-[#145E36]/10 font-bold border border-[#145E36]/20 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
                     {item.name}
@@ -64,54 +84,79 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Desktop actions */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Right Side: Profile Pill with Click Dropdown */}
+        <div className="hidden md:flex items-center shrink-0 relative" ref={dropdownRef}>
           {currentUser ? (
             <>
-              {/* User Session Info */}
-              <div className="flex items-center gap-2 bg-slate-100/80 border border-slate-200/80 rounded-xl px-3 py-1.5">
-                <User className="h-3.5 w-3.5 text-slate-500" />
-                <span className="text-[13px] font-semibold text-slate-800">{currentUser.name}</span>
-                <span className={`text-[10px] uppercase font-bold text-white px-2 py-0.5 rounded-md ${
+              {/* Profile Trigger Button */}
+              <button
+                onClick={() => setIsProfileOpen(!isProfileOpen)}
+                className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100/90 border border-slate-200 rounded-2xl px-3 py-1.5 shadow-2xs transition cursor-pointer"
+              >
+                <div className="h-7 w-7 rounded-xl bg-[#145E36]/10 text-[#145E36] flex items-center justify-center font-bold text-xs shrink-0 border border-[#145E36]/20">
+                  <User className="h-3.5 w-3.5" />
+                </div>
+                <span className="text-xs font-extrabold text-slate-800 whitespace-nowrap">{currentUser.name}</span>
+                <span className={`text-[9px] uppercase font-black text-white px-1.5 py-0.5 rounded-md whitespace-nowrap ${
                   isAdmin ? 'bg-[#145E36]' : 'bg-slate-700'
                 }`}>
                   {currentUser.role}
                 </span>
-              </div>
-
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 text-[12.5px] text-[#145E36] font-semibold bg-[#145E36]/10 hover:bg-[#145E36]/15 border border-[#145E36]/20 rounded-xl px-3 py-1.5 transition"
-                >
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Odoo Sync Live
-                </Link>
-              )}
-
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 text-[13px] text-rose-600 font-semibold hover:bg-rose-50 rounded-xl px-3 py-1.5 transition cursor-pointer"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign Out
+                <ChevronDown className={`h-3.5 w-3.5 text-slate-500 transition-transform duration-200 ${isProfileOpen ? 'rotate-180 text-[#145E36]' : ''}`} />
               </button>
+
+              {/* Profile Dropdown Menu */}
+              {isProfileOpen && (
+                <div className="absolute right-0 top-12 w-60 bg-white border border-slate-200/90 rounded-2xl shadow-xl p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-2">
+                  {/* User Profile Header */}
+                  <div className="p-2.5 bg-slate-50 border border-slate-200/70 rounded-xl">
+                    <span className="text-xs font-extrabold text-slate-900 block truncate">{currentUser.name}</span>
+                    <span className="text-[11px] text-slate-500 block truncate mt-0.5">{currentUser.email || 'admin@coldco.co.uk'}</span>
+                    <span className={`inline-block text-[9px] uppercase font-bold text-white px-2 py-0.5 rounded-md mt-1.5 ${
+                      isAdmin ? 'bg-[#145E36]' : 'bg-slate-700'
+                    }`}>
+                      Role: {currentUser.role}
+                    </span>
+                  </div>
+
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-[#145E36] hover:bg-slate-50 rounded-xl transition"
+                    >
+                      <Shield className="h-4 w-4 text-[#145E36]" />
+                      <span>Admin Settings & Logs</span>
+                    </Link>
+                  )}
+
+                  <div className="pt-1 border-t border-slate-100">
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           ) : (
             <Link
               href="/login"
-              className="rounded-xl bg-[#145E36] hover:bg-[#0E4226] px-5 h-10 inline-flex items-center text-[13.5px] font-semibold text-white transition shadow-sm button-scale"
+              className="rounded-xl bg-[#145E36] hover:bg-[#0E4226] px-4 h-9 inline-flex items-center text-xs font-bold text-white transition shadow-sm"
             >
-              <LogIn className="h-4 w-4 mr-1.5" />
+              <LogIn className="h-3.5 w-3.5 mr-1.5" />
               Sign In
             </Link>
           )}
         </div>
 
-        {/* Mobile toggle */}
+        {/* Mobile menu toggle (Shown under md screens) */}
         <div className="flex md:hidden items-center gap-2">
           {currentUser && (
-            <div className={`text-[10.5px] font-bold text-white px-2.5 py-0.5 rounded-lg capitalize ${
+            <div className={`text-[10px] font-bold text-white px-2.5 py-0.5 rounded-lg capitalize ${
               isAdmin ? 'bg-[#145E36]' : 'bg-slate-700'
             }`}>
               {currentUser.role}
