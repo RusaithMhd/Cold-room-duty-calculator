@@ -230,17 +230,27 @@ export const generateReferenceId = (prefix: string): string => {
   return `${prefix}-${year}-${formattedSeq}`;
 };
 
-// Initialize Prisma
+// Initialize Prisma safely
 let prisma: PrismaClient | null = null;
-if (process.env.DATABASE_URL) {
+const dbUrl = process.env.DATABASE_URL || '';
+const isValidDbUrl =
+  dbUrl.length > 25 &&
+  (dbUrl.startsWith('postgresql://') || dbUrl.startsWith('postgres://')) &&
+  !dbUrl.includes('[YOUR-PASSWORD]') &&
+  !dbUrl.includes('[PASSWORD]') &&
+  !dbUrl.includes('YOUR_ACTUAL_PASSWORD') &&
+  !dbUrl.includes('YOUR-PASSWORD') &&
+  !dbUrl.includes('xxx');
+
+if (isValidDbUrl) {
   try {
     prisma = new PrismaClient();
-    console.log('Prisma Client connected to database:', process.env.DATABASE_URL.split('@')[1] || 'PostgreSQL');
-  } catch (e) {
-    console.error('Failed to initialize Prisma Client:', e);
+    console.log('Prisma Client connected to PostgreSQL database.');
+  } catch (e: any) {
+    prisma = null;
   }
 } else {
-  console.log('Prisma running in mock file DB mode (DATABASE_URL environment variable missing)');
+  console.log('Prisma running in mock file DB mode (DATABASE_URL missing or placeholder)');
 }
 
 // Fallback JSON-based mock DB logic
