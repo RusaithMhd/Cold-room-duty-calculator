@@ -156,7 +156,7 @@ export default function LandingPage() {
       </section>
 
       <footer className="mt-auto border-t border-[#E5E7EB] bg-white py-8 text-center text-[13px] text-[#64748B]">
-        <p>© 2026 ColdCo UK Landed Cost Estimator. Professional refrigeration import services.</p>
+        <p>© 2026 Coldco Group Landed Cost Estimator. Professional refrigeration import services.</p>
       </footer>
     </div>
   );

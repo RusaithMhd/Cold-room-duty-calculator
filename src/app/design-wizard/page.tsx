@@ -786,7 +786,7 @@ export default function DesignWizardPage() {
                     item: 'Custom Accessories Package',
                     description: 'Custom engineered refrigeration accessory',
                     category: 'Accessories',
-                    manufacturer: 'ColdCo Custom',
+                    manufacturer: 'Coldco Group Custom',
                     qty: 1,
                     unit: 'set',
                     unitPrice: 150,
@@ -961,7 +961,7 @@ export default function DesignWizardPage() {
               <div className="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 border border-slate-200">
                 <div className="flex flex-col sm:flex-row justify-between items-start border-b border-slate-200 pb-6 gap-4">
                   <div>
-                    <div className="text-2xl font-black tracking-tight text-[#145E36]">COLDCO UK LTD</div>
+                    <div className="text-2xl font-black tracking-tight text-[#145E36]">COLDCO GROUP LTD</div>
                     <p className="text-xs text-slate-500 mt-1">Commercial Refrigeration & Cold Room Engineering Solutions</p>
                     <p className="text-xs text-slate-500">Unit 14, Industrial Park, London, UK • Tel: +44 20 8123 4567</p>
                   </div>

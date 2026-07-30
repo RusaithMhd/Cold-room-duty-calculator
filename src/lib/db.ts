@@ -295,6 +295,63 @@ const DEFAULT_CURRENCIES: Currency[] = [
   { id: 'cur4', code: 'CNY', rate: 0.11 },
 ];
 
+const DEFAULT_CUSTOMERS: Customer[] = [
+  {
+    id: 'CUS-2026-0001',
+    odooId: 1045,
+    name: 'David Miller',
+    company: 'Apex Cold Logistics Ltd',
+    email: 'd.miller@apexcold.co.uk',
+    phone: '+44 20 7946 0912',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'CUS-2026-0002',
+    odooId: 1046,
+    name: 'Hans Gruber',
+    company: 'Fresh Harvest Foods GmbH',
+    email: 'h.gruber@freshharvest.de',
+    phone: '+49 30 123456',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'CUS-2026-0003',
+    odooId: 1047,
+    name: 'Marco Rossi',
+    company: 'Milano Gelato Imports SRL',
+    email: 'm.rossi@milanogelato.it',
+    phone: '+39 02 987654',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'CUS-2026-0004',
+    odooId: 1048,
+    name: 'Sarah Jenkins',
+    company: 'Oceanic Seafood Distribution',
+    email: 's.jenkins@oceanicseafood.co.uk',
+    phone: '+44 141 496 0123',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'CUS-2026-0005',
+    odooId: 1049,
+    name: 'Jean-Luc Dupont',
+    company: 'Brasserie Cold Supply SAS',
+    email: 'jl.dupont@brasserie-cold.fr',
+    phone: '+33 1 42 68 55 00',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'CUS-2026-0006',
+    odooId: 1050,
+    name: 'Robert Vance',
+    company: 'Vance Refrigeration Systems',
+    email: 'r.vance@vancerefrig.co.uk',
+    phone: '+44 161 832 9900',
+    createdAt: new Date().toISOString(),
+  }
+];
+
 function readDB(): DatabaseSchema {
   try {
     const dir = path.dirname(DB_FILE);
@@ -303,12 +360,12 @@ function readDB(): DatabaseSchema {
     }
     if (!fs.existsSync(DB_FILE)) {
       const initial: DatabaseSchema = {
-        users: [{ id: 'u1', email: 'admin@coldco.com', password: 'admin', name: 'ColdCo Admin', role: 'admin', createdAt: new Date().toISOString() }],
+        users: [{ id: 'u1', email: 'admin@coldco.com', password: 'admin', name: 'Coldco Group Admin', role: 'admin', createdAt: new Date().toISOString() }],
         products: DEFAULT_PRODUCTS,
         categories: DEFAULT_CATEGORIES,
         countries: DEFAULT_COUNTRIES,
         currencies: DEFAULT_CURRENCIES,
-        customers: [],
+        customers: DEFAULT_CUSTOMERS,
         quotes: [],
         quoteItems: [],
         syncLogs: [],
@@ -324,7 +381,7 @@ function readDB(): DatabaseSchema {
 
     if (!parsed.categories) parsed.categories = DEFAULT_CATEGORIES;
     if (!parsed.currencies) parsed.currencies = DEFAULT_CURRENCIES;
-    if (!parsed.customers) parsed.customers = [];
+    if (!parsed.customers || parsed.customers.length === 0) parsed.customers = DEFAULT_CUSTOMERS;
     if (!parsed.quotes) parsed.quotes = [];
     if (!parsed.quoteItems) parsed.quoteItems = [];
     if (!parsed.syncLogs) parsed.syncLogs = [];
@@ -548,6 +605,11 @@ export const db = {
   },
   
   customer: {
+    findMany: async () => {
+      if (prisma) return prisma.customer.findMany() as any;
+      const data = readDB();
+      return data.customers;
+    },
     findFirst: async ({ where }: { where: { email: string } }) => {
       if (prisma) return prisma.customer.findFirst({ where: where as any }) as any;
       const data = readDB();
@@ -569,11 +631,28 @@ export const db = {
       writeDB(dbData);
       return newCustomer;
     },
+    update: async ({ where, data }: { where: { id: string }; data: Partial<Customer> }) => {
+      if (prisma) return prisma.customer.update({ where, data: data as any }) as any;
+      const dbData = readDB();
+      const c = dbData.customers.find(item => item.id === where.id);
+      if (c) {
+        Object.assign(c, data);
+        writeDB(dbData);
+      }
+      return c || null;
+    },
+    delete: async ({ where }: { where: { id: string } }) => {
+      if (prisma) return prisma.customer.delete({ where }) as any;
+      const dbData = readDB();
+      dbData.customers = dbData.customers.filter(item => item.id !== where.id);
+      writeDB(dbData);
+      return { id: where.id };
+    },
   },
   
   quote: {
-    findMany: async () => {
-      if (prisma) return prisma.quote.findMany() as any;
+    findMany: async (args?: any) => {
+      if (prisma) return prisma.quote.findMany(args) as any;
       const data = readDB();
       return data.quotes;
     },
@@ -601,6 +680,13 @@ export const db = {
         writeDB(dbData);
       }
       return q || null;
+    },
+    delete: async ({ where }: { where: { id: string } }) => {
+      if (prisma) return prisma.quote.delete({ where }) as any;
+      const dbData = readDB();
+      dbData.quotes = dbData.quotes.filter(item => item.id !== where.id);
+      writeDB(dbData);
+      return { id: where.id };
     }
   },
   

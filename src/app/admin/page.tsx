@@ -62,14 +62,14 @@ export default function AdminPage() {
   const [editCategoryData, setEditCategoryData] = useState({ name: '', code: '' });
   const [newCategory, setNewCategory] = useState({ name: '', code: '' });
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
-  const [editProductData, setEditProductData] = useState({ name: '', sku: '', category: 'Cold Room', price: '', hsCode: '8418.69.00' });
+  const [editProductData, setEditProductData] = useState({ name: '', sku: '', category: 'Panels', price: '', hsCode: '8418.69.00' });
   const [editingCountryId, setEditingCountryId] = useState<string | null>(null);
   const [editCountryData, setEditCountryData] = useState({ name: '', code: '', flag: '', hasTradeAgreement: false, defaultDutyRate: '', defaultVatRate: '20' });
   const [usersList, setUsersList] = useState<any[]>([]);
   const [newUserAcc, setNewUserAcc] = useState({ name: '', email: '', password: '', role: 'sales' });
   
   // Forms
-  const [newProduct, setNewProduct] = useState({ name: '', sku: '', category: 'Cold Room', price: '', hsCode: '8418.69.00' });
+  const [newProduct, setNewProduct] = useState({ name: '', sku: '', category: 'Panels', price: '', hsCode: '8418.69.00' });
   const [newCountry, setNewCountry] = useState({ name: '', code: '', flag: '', hasTradeAgreement: false, defaultDutyRate: '', defaultVatRate: '20' });
 
   const [loading, setLoading] = useState(true);
@@ -195,7 +195,7 @@ export default function AdminPage() {
         body: JSON.stringify(newProduct)
       });
       if (res.ok) {
-        setNewProduct({ name: '', sku: '', category: 'Cold Room', price: '', hsCode: '8418.69.00' });
+        setNewProduct({ name: '', sku: '', category: categories.length > 0 ? categories[0].name : 'Panels', price: '', hsCode: '8418.69.00' });
         addToast('Product added to catalog successfully!', 'success');
         await loadData();
       } else {
@@ -1198,11 +1198,21 @@ export default function AdminPage() {
                                   onChange={(e) => setEditProductData({ ...editProductData, category: e.target.value })}
                                   className="premium-input bg-white cursor-pointer"
                                 >
-                                  <option value="Cold Room">Cold Room</option>
-                                  <option value="Freezer Room">Freezer Room</option>
-                                  <option value="Cold Room Panels">Cold Room Panels</option>
-                                  <option value="Sliding Door">Sliding Door</option>
-                                  <option value="Hinged Door">Hinged Door</option>
+                                  {categories.length > 0
+                                    ? categories.map((cat: any) => (
+                                        <option key={cat.id} value={cat.name}>{cat.name}</option>
+                                      ))
+                                    : (
+                                      <>
+                                        <option value="Panels">Panels</option>
+                                        <option value="Doors">Doors</option>
+                                        <option value="Condensing Units">Condensing Units</option>
+                                        <option value="Evaporators">Evaporators</option>
+                                        <option value="Controllers">Controllers</option>
+                                        <option value="Accessories">Accessories</option>
+                                      </>
+                                    )
+                                  }
                                 </select>
                               </div>
                             </div>
@@ -1271,11 +1281,21 @@ export default function AdminPage() {
                           onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
                           className="premium-input bg-white cursor-pointer"
                         >
-                          <option value="Cold Room">Cold Room</option>
-                          <option value="Freezer Room">Freezer Room</option>
-                          <option value="Cold Room Panels">Cold Room Panels</option>
-                          <option value="Sliding Door">Sliding Door</option>
-                          <option value="Hinged Door">Hinged Door</option>
+                          {categories.length > 0
+                            ? categories.map((cat: any) => (
+                                <option key={cat.id} value={cat.name}>{cat.name}</option>
+                              ))
+                            : (
+                              <>
+                                <option value="Panels">Panels</option>
+                                <option value="Doors">Doors</option>
+                                <option value="Condensing Units">Condensing Units</option>
+                                <option value="Evaporators">Evaporators</option>
+                                <option value="Controllers">Controllers</option>
+                                <option value="Accessories">Accessories</option>
+                              </>
+                            )
+                          }
                         </select>
                       </div>
                       <Input

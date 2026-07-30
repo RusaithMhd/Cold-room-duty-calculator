@@ -197,11 +197,11 @@ export const useCalculatorStore = create<CalculatorState>()(
   setWizardStep: (step) => set({ wizardStep: step }),
   projectMeta: {
     projectRef: 'PRJ-2026-0001',
-    projectName: 'ColdCo Commercial Chiller Project',
-    customerName: 'ColdCo Commercial Client',
+    projectName: 'Coldco Group Commercial Chiller Project',
+    customerName: 'Coldco Group Commercial Client',
     customerEmail: 'sales@coldco.co.uk',
     siteLocation: 'London, UK',
-    salesEngineer: 'ColdCo Lead Refrigeration Specialist',
+    salesEngineer: 'Coldco Group Lead Refrigeration Specialist',
   },
   updateProjectMeta: (meta) => set((state) => ({ projectMeta: { ...state.projectMeta, ...meta } })),
   roomSpec: {

@@ -169,7 +169,7 @@ const CalculationPDFDocument: React.FC<CalculationPDFProps> = ({ calc }) => {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            <Text style={styles.logo}>ColdCo UK</Text>
+            <Text style={styles.logo}>Coldco Group</Text>
             <Text style={styles.logoSubtitle}>Commercial Refrigeration & Landed Cost Estimator</Text>
           </View>
           <View style={styles.docTitleContainer}>
@@ -289,7 +289,7 @@ const CalculationPDFDocument: React.FC<CalculationPDFProps> = ({ calc }) => {
 
         {/* Footer */}
         <Text style={styles.footer}>
-          ColdCo UK Ltd • Landed Cost Estimator Engine • Report Reference: {calc.reference}_v{calc.version} • Strictly Confidential
+          Coldco Group Ltd • Landed Cost Estimator Engine • Report Reference: {calc.reference}_v{calc.version} • Strictly Confidential
         </Text>
       </Page>
     </Document>

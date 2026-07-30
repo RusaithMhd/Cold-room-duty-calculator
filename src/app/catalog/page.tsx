@@ -35,13 +35,13 @@ interface CatalogProduct {
 }
 
 const INITIAL_CATALOG: CatalogProduct[] = [
-  { id: 'cat-1', sku: 'PIR-PANEL-100MM', name: 'ColdCo 100mm PIR Insulated Wall & Ceiling Panel', category: 'Panels', subCategory: 'PIR', manufacturer: 'ColdCo Panels UK', price: 107.00, cost: 74.90, margin: 30, stockQty: 450, hsCode: '3921.13.10' },
-  { id: 'cat-2', sku: 'PIR-PANEL-120MM', name: 'ColdCo 120mm Heavy-Duty Deep Freeze Panel', category: 'Panels', subCategory: 'PIR', manufacturer: 'ColdCo Panels UK', price: 120.00, cost: 84.00, margin: 30, stockQty: 280, hsCode: '3921.13.10' },
-  { id: 'cat-3', sku: 'DOOR-HINGED-STD', name: 'ColdCo Standard Hinged Refrigeration Door', category: 'Doors', subCategory: 'Hinged', manufacturer: 'ColdCo Door Systems', price: 980.00, cost: 680.00, margin: 31, stockQty: 35, hsCode: '7308.30.00' },
-  { id: 'cat-4', sku: 'DOOR-SLIDING-HEAVY', name: 'ColdCo Heavy-Duty Heated Sliding Freezer Door', category: 'Doors', subCategory: 'Sliding', manufacturer: 'ColdCo Door Systems', price: 1850.00, cost: 1250.00, margin: 32, stockQty: 18, hsCode: '7308.30.00' },
-  { id: 'cat-5', sku: 'CC-CU-CHILL-3KW', name: 'ColdCo Silent-Pack 3.5kW Chill Condensing Unit', category: 'Condensing Units', subCategory: 'Scroll', manufacturer: 'Copeland / Embraco', price: 1850.00, cost: 1332.00, margin: 28, stockQty: 12, hsCode: '8415.90.00' },
-  { id: 'cat-6', sku: 'CC-CU-FREEZ-7KW', name: 'ColdCo Scroll Freeze-Pro 7.5kW Low-Temp Unit', category: 'Condensing Units', subCategory: 'Scroll Low Temp', manufacturer: 'Copeland', price: 3800.00, cost: 2736.00, margin: 28, stockQty: 8, hsCode: '8415.90.00' },
-  { id: 'cat-7', sku: 'CC-EV-CHILL-STD', name: 'ColdCo High Air Throw Slimline Evaporator Unit', category: 'Evaporators', subCategory: 'Air Coolers', manufacturer: 'LU-VE / Kelvion', price: 980.00, cost: 686.00, margin: 30, stockQty: 24, hsCode: '8418.99.10' },
+  { id: 'cat-1', sku: 'PIR-PANEL-100MM', name: 'Coldco Group 100mm PIR Insulated Wall & Ceiling Panel', category: 'Panels', subCategory: 'PIR', manufacturer: 'Coldco Group Panels UK', price: 107.00, cost: 74.90, margin: 30, stockQty: 450, hsCode: '3921.13.10' },
+  { id: 'cat-2', sku: 'PIR-PANEL-120MM', name: 'Coldco Group 120mm Heavy-Duty Deep Freeze Panel', category: 'Panels', subCategory: 'PIR', manufacturer: 'Coldco Group Panels UK', price: 120.00, cost: 84.00, margin: 30, stockQty: 280, hsCode: '3921.13.10' },
+  { id: 'cat-3', sku: 'DOOR-HINGED-STD', name: 'Coldco Group Standard Hinged Refrigeration Door', category: 'Doors', subCategory: 'Hinged', manufacturer: 'Coldco Group Door Systems', price: 980.00, cost: 680.00, margin: 31, stockQty: 35, hsCode: '7308.30.00' },
+  { id: 'cat-4', sku: 'DOOR-SLIDING-HEAVY', name: 'Coldco Group Heavy-Duty Heated Sliding Freezer Door', category: 'Doors', subCategory: 'Sliding', manufacturer: 'Coldco Group Door Systems', price: 1850.00, cost: 1250.00, margin: 32, stockQty: 18, hsCode: '7308.30.00' },
+  { id: 'cat-5', sku: 'CC-CU-CHILL-3KW', name: 'Coldco Group Silent-Pack 3.5kW Chill Condensing Unit', category: 'Condensing Units', subCategory: 'Scroll', manufacturer: 'Copeland / Embraco', price: 1850.00, cost: 1332.00, margin: 28, stockQty: 12, hsCode: '8415.90.00' },
+  { id: 'cat-6', sku: 'CC-CU-FREEZ-7KW', name: 'Coldco Group Scroll Freeze-Pro 7.5kW Low-Temp Unit', category: 'Condensing Units', subCategory: 'Scroll Low Temp', manufacturer: 'Copeland', price: 3800.00, cost: 2736.00, margin: 28, stockQty: 8, hsCode: '8415.90.00' },
+  { id: 'cat-7', sku: 'CC-EV-CHILL-STD', name: 'Coldco Group High Air Throw Slimline Evaporator Unit', category: 'Evaporators', subCategory: 'Air Coolers', manufacturer: 'LU-VE / Kelvion', price: 980.00, cost: 686.00, margin: 30, stockQty: 24, hsCode: '8418.99.10' },
   { id: 'cat-8', sku: 'CC-CTRL-DIXELL-PRIME', name: 'Dixell XR60CX Dual Sensor Digital Controller', category: 'Controllers', subCategory: 'Thermostats', manufacturer: 'Emerson Dixell', price: 240.00, cost: 160.00, margin: 33, stockQty: 85, hsCode: '9032.10.00' }
 ];
 
@@ -49,6 +49,7 @@ export default function CatalogPage() {
   const store = useCalculatorStore();
   const [mounted, setMounted] = useState(false);
   const [products, setProducts] = useState<CatalogProduct[]>(INITIAL_CATALOG);
+  const [dbCategories, setDbCategories] = useState<{ id: string; name: string; code: string }[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [priceTier, setPriceTier] = useState<'Retail' | 'Trade' | 'Dealer' | 'VIP' | 'Distributor'>('Trade');
   const [searchQuery, setSearchQuery] = useState('');
@@ -61,16 +62,40 @@ export default function CatalogPage() {
     name: '',
     category: 'Panels',
     subCategory: 'General',
-    manufacturer: 'ColdCo UK',
+    manufacturer: 'Coldco Group',
     price: '',
     stockQty: '100',
     hsCode: '8418.69.00'
   });
 
-  useEffect(() => { setMounted(true); }, [store.isHydrated]);
+  useEffect(() => {
+    setMounted(true);
+    // Fetch products from DB
+    fetch('/api/products')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setProducts(data);
+        }
+      })
+      .catch(() => {});
+    // Fetch categories from DB (live-linked to Admin Console)
+    fetch('/api/categories')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setDbCategories(data);
+        }
+      })
+      .catch(() => {});
+  }, [store.isHydrated]);
+
   if (!mounted || !store.isHydrated) return null;
 
-  const categories = ['all', 'Panels', 'Doors', 'Condensing Units', 'Evaporators', 'Controllers', 'Accessories'];
+  // Categories driven by the database — falls back to sensible defaults if DB is empty
+  const defaultCategories = ['Panels', 'Doors', 'Condensing Units', 'Evaporators', 'Controllers', 'Accessories'];
+  const categoryNames = dbCategories.length > 0 ? dbCategories.map((c) => c.name) : defaultCategories;
+  const categories = ['all', ...categoryNames];
 
   const getTierMultiplier = (tier: string) => {
     switch (tier) {
@@ -90,7 +115,8 @@ export default function CatalogPage() {
 
   const handleOpenAdd = () => {
     setEditingId(null);
-    setFormData({ sku: '', name: '', category: 'Panels', subCategory: 'General', manufacturer: 'ColdCo UK', price: '', stockQty: '100', hsCode: '8418.69.00' });
+    const firstCat = categoryNames[0] || 'Panels';
+    setFormData({ sku: '', name: '', category: firstCat, subCategory: 'General', manufacturer: 'Coldco Group', price: '', stockQty: '100', hsCode: '8418.69.00' });
     setShowModal(true);
   };
 
@@ -421,7 +447,7 @@ export default function CatalogPage() {
                   <input
                     required
                     type="text"
-                    placeholder="e.g. ColdCo 150mm Extra Deep Freeze Panel"
+                    placeholder="e.g. Coldco Group 150mm Extra Deep Freeze Panel"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#145E36]"
@@ -436,19 +462,22 @@ export default function CatalogPage() {
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#145E36]"
                     >
-                      <option value="Panels">Panels</option>
-                      <option value="Doors">Doors</option>
-                      <option value="Condensing Units">Condensing Units</option>
-                      <option value="Evaporators">Evaporators</option>
-                      <option value="Controllers">Controllers</option>
-                      <option value="Accessories">Accessories</option>
+                      {categoryNames.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
                     </select>
+                    {dbCategories.length > 0 && (
+                      <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        {dbCategories.length} categories from Admin Console
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label className="text-slate-700 font-bold block mb-1">Manufacturer</label>
                     <input
                       type="text"
-                      placeholder="e.g. ColdCo Panels UK"
+                      placeholder="e.g. Coldco Group"
                       value={formData.manufacturer}
                       onChange={(e) => setFormData({ ...formData, manufacturer: e.target.value })}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#145E36]"

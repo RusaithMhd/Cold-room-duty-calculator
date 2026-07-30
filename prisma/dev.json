@@ -503,6 +503,132 @@
       "action": "CALCULATION_VERSION",
       "details": "Created version 2 for calculation reference CAL-2026-0009. Total cost: £7,800",
       "createdAt": "2026-07-30T16:02:48.973Z"
+    },
+    {
+      "id": "21jcaza3mm1cywkg6x6qdg",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0001",
+      "createdAt": "2026-07-30T16:50:25.136Z"
+    },
+    {
+      "id": "p7dritfupyb3qsq12l8kil",
+      "action": "CATEGORY_DELETE",
+      "details": "Deleted product category ID: cat2",
+      "createdAt": "2026-07-30T16:51:17.272Z"
+    },
+    {
+      "id": "a7s5kn7k1p83973d42s1ru",
+      "action": "CATEGORY_DELETE",
+      "details": "Deleted product category ID: cat3",
+      "createdAt": "2026-07-30T16:51:19.039Z"
+    },
+    {
+      "id": "d30zpsdivl8ueg0am83s5m",
+      "action": "CATEGORY_DELETE",
+      "details": "Deleted product category ID: cat4",
+      "createdAt": "2026-07-30T16:51:20.415Z"
+    },
+    {
+      "id": "oynpfosqqoln029ymqo8",
+      "action": "CATEGORY_DELETE",
+      "details": "Deleted product category ID: cat5",
+      "createdAt": "2026-07-30T16:51:22.030Z"
+    },
+    {
+      "id": "00tstonp7x5sniqs3wu14its",
+      "action": "CATEGORY_CREATE",
+      "details": "Created product category: Panels (CC-P)",
+      "createdAt": "2026-07-30T16:54:49.322Z"
+    },
+    {
+      "id": "hj4fysa4tzq2eily8ryf",
+      "action": "CATEGORY_CREATE",
+      "details": "Created product category: Door (CC-D)",
+      "createdAt": "2026-07-30T16:55:00.558Z"
+    },
+    {
+      "id": "2v6rim5uaozwlbjji8tly7",
+      "action": "ODOO_SYNC",
+      "details": "Sync success. Synced 1 products, 3 categories.",
+      "createdAt": "2026-07-30T16:56:05.580Z"
+    },
+    {
+      "id": "t88f4l4s224f8aztz5hiz",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0001",
+      "createdAt": "2026-07-30T16:56:20.353Z"
+    },
+    {
+      "id": "pof0q5vescjq1mz6ola49",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0002",
+      "createdAt": "2026-07-30T16:56:26.352Z"
+    },
+    {
+      "id": "1054mxqrd1vlkf9ya2fth8",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0003",
+      "createdAt": "2026-07-30T16:56:27.594Z"
+    },
+    {
+      "id": "iykqrdbyc6glsrr0wx0jt9",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0004",
+      "createdAt": "2026-07-30T16:56:28.855Z"
+    },
+    {
+      "id": "oy4qk4zqs9hsj076fld00l",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0005",
+      "createdAt": "2026-07-30T16:56:30.590Z"
+    },
+    {
+      "id": "wpzd7dxr31curgxfa1n2k",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0006",
+      "createdAt": "2026-07-30T16:56:32.062Z"
+    },
+    {
+      "id": "m03923dx0jatitpdnyj5f",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0001",
+      "createdAt": "2026-07-30T16:57:02.745Z"
+    },
+    {
+      "id": "gc309hg2zzmoxljde0bwl",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0006",
+      "createdAt": "2026-07-30T16:57:07.614Z"
+    },
+    {
+      "id": "574c3vwzut3q2u9dl6xokf",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0002",
+      "createdAt": "2026-07-30T16:57:17.735Z"
+    },
+    {
+      "id": "xe5kpmy5p5gfxiv5yiqr1p",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0003",
+      "createdAt": "2026-07-30T16:57:19.751Z"
+    },
+    {
+      "id": "wydcfzrhpoiwtma50v9m",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0004",
+      "createdAt": "2026-07-30T16:57:21.287Z"
+    },
+    {
+      "id": "7wq8w5xhy6xokl8h31wvb",
+      "action": "CUSTOMER_DELETE",
+      "details": "Deleted customer ID: CUS-2026-0005",
+      "createdAt": "2026-07-30T16:57:22.967Z"
+    },
+    {
+      "id": "z7ut1bv6h4125h50i58vo",
+      "action": "CUSTOMER_UPDATE",
+      "details": "Updated customer ID CUS-2026-0001: David Miller (d.miller@apexcold.co.uk)",
+      "createdAt": "2026-07-30T16:57:45.336Z"
     }
   ],
   "categories": [
@@ -513,28 +639,16 @@
       "code": "COLD_ROOMS"
     },
     {
-      "id": "cat2",
-      "odooId": 202,
-      "name": "Freezer Rooms",
-      "code": "FREEZER_ROOMS"
-    },
-    {
-      "id": "cat3",
-      "odooId": 203,
+      "id": "9jd9lfy6wlkbfxxgg7d67",
+      "odooId": null,
       "name": "Panels",
-      "code": "PANELS"
+      "code": "CC-P"
     },
     {
-      "id": "cat4",
-      "odooId": 204,
-      "name": "Refrigeration Doors",
-      "code": "DOORS"
-    },
-    {
-      "id": "cat5",
-      "odooId": 205,
-      "name": "Equipment Parts",
-      "code": "EQUIPMENT"
+      "id": "1pin12902nfd5vugg8m76a",
+      "odooId": null,
+      "name": "Door",
+      "code": "CC-D"
     }
   ],
   "currencies": [
@@ -559,7 +673,62 @@
       "rate": 0.11
     }
   ],
-  "customers": [],
+  "customers": [
+    {
+      "id": "CUS-2026-0001",
+      "odooId": 1045,
+      "name": "David Miller",
+      "company": "Apex Cold Logistics Ltd",
+      "email": "d.miller@apexcold.co.uk",
+      "phone": "+44 20 7946 0912",
+      "createdAt": "2026-07-30T16:55:23.702Z"
+    },
+    {
+      "id": "CUS-2026-0002",
+      "odooId": 1046,
+      "name": "Hans Gruber",
+      "company": "Fresh Harvest Foods GmbH",
+      "email": "h.gruber@freshharvest.de",
+      "phone": "+49 30 123456",
+      "createdAt": "2026-07-30T16:55:23.702Z"
+    },
+    {
+      "id": "CUS-2026-0003",
+      "odooId": 1047,
+      "name": "Marco Rossi",
+      "company": "Milano Gelato Imports SRL",
+      "email": "m.rossi@milanogelato.it",
+      "phone": "+39 02 987654",
+      "createdAt": "2026-07-30T16:55:23.702Z"
+    },
+    {
+      "id": "CUS-2026-0004",
+      "odooId": 1048,
+      "name": "Sarah Jenkins",
+      "company": "Oceanic Seafood Distribution",
+      "email": "s.jenkins@oceanicseafood.co.uk",
+      "phone": "+44 141 496 0123",
+      "createdAt": "2026-07-30T16:55:23.702Z"
+    },
+    {
+      "id": "CUS-2026-0005",
+      "odooId": 1049,
+      "name": "Jean-Luc Dupont",
+      "company": "Brasserie Cold Supply SAS",
+      "email": "jl.dupont@brasserie-cold.fr",
+      "phone": "+33 1 42 68 55 00",
+      "createdAt": "2026-07-30T16:55:23.702Z"
+    },
+    {
+      "id": "CUS-2026-0006",
+      "odooId": 1050,
+      "name": "Robert Vance",
+      "company": "Vance Refrigeration Systems",
+      "email": "r.vance@vancerefrig.co.uk",
+      "phone": "+44 161 832 9900",
+      "createdAt": "2026-07-30T16:55:23.702Z"
+    }
+  ],
   "quotes": [],
   "quoteItems": [],
   "syncLogs": [
@@ -570,6 +739,14 @@
       "recordsSynced": 6,
       "details": "Successfully synchronized catalog items, currencies, categories, and inventory stock levels from Odoo 18.",
       "createdAt": "2026-07-30T15:17:09.036Z"
+    },
+    {
+      "id": "vhggli183v8nk6qsz0ewyo",
+      "entityType": "all",
+      "status": "success",
+      "recordsSynced": 4,
+      "details": "Successfully synchronized catalog items, currencies, categories, and inventory stock levels from Odoo 18.",
+      "createdAt": "2026-07-30T16:56:05.578Z"
     }
   ],
   "queueJobs": []

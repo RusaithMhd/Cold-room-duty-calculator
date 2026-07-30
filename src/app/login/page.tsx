@@ -71,7 +71,7 @@ export default function LoginPage() {
         <div className="w-full max-w-[420px] space-y-6">
           <div className="text-center">
             <h1 className="text-[24px] font-bold text-[#1E293B]">Welcome Back</h1>
-            <p className="text-[13px] text-[#64748B] mt-1.5">Sign in to your ColdCo UK Landed Cost account</p>
+            <p className="text-[13px] text-[#64748B] mt-1.5">Sign in to your Coldco Group Landed Cost account</p>
           </div>
 
           <Card className="p-6 border border-[#E5E7EB] bg-white shadow-sm rounded-2xl">
