@@ -1,6 +1,15 @@
 import fs from 'fs';
 import path from 'path';
-import { PrismaClient } from '@prisma/client';
+
+// Safely load PrismaClient if generated
+let PrismaClientClass: any = null;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const prismaModule = require('@prisma/client');
+  PrismaClientClass = prismaModule.PrismaClient || null;
+} catch {
+  PrismaClientClass = null;
+}
 
 const DB_FILE = path.join(process.cwd(), 'prisma', 'dev.json');
 
@@ -231,7 +240,7 @@ export const generateReferenceId = (prefix: string): string => {
 };
 
 // Initialize Prisma safely
-let prisma: PrismaClient | null = null;
+let prisma: any = null;
 const dbUrl = process.env.DATABASE_URL || '';
 const isValidDbUrl =
   dbUrl.length > 25 &&
@@ -242,9 +251,9 @@ const isValidDbUrl =
   !dbUrl.includes('YOUR-PASSWORD') &&
   !dbUrl.includes('xxx');
 
-if (isValidDbUrl) {
+if (isValidDbUrl && PrismaClientClass) {
   try {
-    prisma = new PrismaClient();
+    prisma = new PrismaClientClass();
     console.log('Prisma Client connected to PostgreSQL database.');
   } catch (e: any) {
     prisma = null;
