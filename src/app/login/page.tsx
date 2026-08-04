@@ -4,10 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCalculatorStore } from '@/lib/store';
 import Navbar from '@/components/layout/Navbar';
-import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import Card from '@/components/ui/Card';
-import { ShieldAlert, LogIn, Mail, Lock } from 'lucide-react';
+import { ShieldAlert, LogIn } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,7 +20,7 @@ export default function LoginPage() {
       if (currentUser.role === 'admin') {
         router.push('/admin');
       } else {
-        router.push('/calculator');
+        router.push('/');
       }
     }
   }, [isHydrated, currentUser, router]);
@@ -45,15 +43,13 @@ export default function LoginPage() {
         throw new Error(data.error || 'Invalid credentials');
       }
 
-      // Log user in
       loginUser(data);
       addToast(`Welcome back, ${data.name}!`, 'success');
       
-      // Redirect based on role or default to calculator
       if (data.role === 'admin') {
         router.push('/admin');
       } else {
-        router.push('/calculator');
+        router.push('/');
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred during authentication');
@@ -64,19 +60,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] flex flex-col">
+    <div className="min-h-screen bg-slate-50/70 text-slate-900 selection:bg-[#145E36] selection:text-white flex flex-col">
       <Navbar />
 
-      <main className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-[420px] space-y-6">
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-[440px] space-y-6">
           <div className="text-center">
-            <h1 className="text-[24px] font-bold text-[#1E293B]">Welcome Back</h1>
-            <p className="text-[13px] text-[#64748B] mt-1.5">Sign in to your Coldco Group Landed Cost account</p>
+            <span className="text-[#145E36] text-xs font-bold uppercase tracking-widest block mb-1">ColdCo Authentication</span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back</h1>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">Sign in to your ColdCo Group Landed Cost & Engineering account</p>
           </div>
 
-          <Card className="p-6 border border-[#E5E7EB] bg-white shadow-sm rounded-2xl">
+          <div className="p-6 sm:p-8 border border-slate-200 bg-white shadow-sm rounded-3xl">
             {error && (
-              <div className="mb-4 p-3.5 bg-[#FEF2F2] border border-[#FEE2E2] rounded-xl flex items-start gap-2.5 text-[13px] text-[#991B1B]">
+              <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2.5 text-xs text-rose-800 font-medium">
                 <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -105,26 +102,25 @@ export default function LoginPage() {
                 />
               </div>
 
-              <Button
+              <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-6"
+                className="w-full bg-[#145E36] hover:bg-[#0E4226] text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer py-3 flex items-center justify-center gap-2 mt-6"
               >
                 <LogIn className="h-4 w-4" />
                 {loading ? 'Authenticating...' : 'Sign In'}
-              </Button>
+              </button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-[#E5E7EB] text-center">
-              <p className="text-[12px] text-[#64748B] leading-relaxed">
-                <span className="font-semibold text-[#1E293B]">Demo Accounts:</span>
+            <div className="mt-6 pt-5 border-t border-slate-200 text-center">
+              <p className="text-xs text-slate-600 leading-relaxed">
+                <span className="font-bold text-slate-900 block mb-1">Demo Credentials:</span>
+                Admin: <code className="bg-slate-100 text-[#145E36] font-bold px-1.5 py-0.5 rounded border border-slate-200">admin@coldco.com</code> / <code className="bg-slate-100 font-mono px-1.5 py-0.5 rounded border border-slate-200">admin</code>
                 <br />
-                Admin: <code className="bg-[#F5F7F8] px-1 py-0.5 rounded font-mono text-[#145E36]">admin@coldco.com</code> / <code className="bg-[#F5F7F8] px-1 py-0.5 rounded font-mono text-[#145E36]">admin</code>
-                <br />
-                Sales: <code className="bg-[#F5F7F8] px-1 py-0.5 rounded font-mono text-[#145E36]">sales@coldco.com</code> / <code className="bg-[#F5F7F8] px-1 py-0.5 rounded font-mono text-[#145E36]">sales</code>
+                Sales: <code className="bg-slate-100 text-[#145E36] font-bold px-1.5 py-0.5 rounded border border-slate-200">rusa.rock72@gmail.com</code> / <code className="bg-slate-100 font-mono px-1.5 py-0.5 rounded border border-slate-200">rusaith123</code>
               </p>
             </div>
-          </Card>
+          </div>
         </div>
       </main>
     </div>

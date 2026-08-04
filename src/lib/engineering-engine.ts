@@ -23,6 +23,11 @@ export interface RoomSpecInput {
   safetyFactor: number; // % (default 15%)
 }
 
+export interface EngineeringValidation {
+  type: 'info' | 'warning' | 'error';
+  message: string;
+}
+
 export interface EngineeringCalculations {
   roomVolume: number; // m3
   wallArea: number; // m2
@@ -43,6 +48,7 @@ export interface EngineeringCalculations {
   chequerPlateArea: number; // m2
   skirtingLength: number; // m
   drainCovers: number; // pcs
+  validations: EngineeringValidation[];
 }
 
 export interface HeatLoadCalculations {
@@ -153,6 +159,24 @@ export function calculateEngineering(spec: RoomSpecInput): EngineeringCalculatio
   const skirtingLength = perimeter;
   const drainCovers = spec.doorQty;
 
+  const validations: EngineeringValidation[] = [];
+  
+  if (spec.operatingTemp < 0 && spec.wallThickness < 100) {
+    validations.push({ type: 'error', message: `Critical: ${spec.wallThickness}mm PIR is insufficient for freezer temperatures (${spec.operatingTemp}°C). Minimum 100mm required, 120mm recommended.` });
+  } else if (spec.operatingTemp < -10 && spec.wallThickness < 120) {
+    validations.push({ type: 'warning', message: `Warning: ${spec.wallThickness}mm PIR may cause condensation at ${spec.operatingTemp}°C. 120mm or 150mm recommended.` });
+  } else if (spec.operatingTemp > 0 && spec.wallThickness >= 120) {
+    validations.push({ type: 'info', message: `Optimization: ${spec.wallThickness}mm is over-specified for a chiller (${spec.operatingTemp}°C). 80mm or 100mm is sufficient.` });
+  }
+
+  if (spec.ambientTemp > 35) {
+    validations.push({ type: 'warning', message: `High Ambient (${spec.ambientTemp}°C) detected. Condensing unit capacity will be derated. Ensure adequate ventilation.` });
+  }
+
+  if (spec.doorQty > 2) {
+    validations.push({ type: 'warning', message: `High Door Frequency: ${spec.doorQty} doors will significantly increase air infiltration load and frost build-up.` });
+  }
+
   return {
     roomVolume,
     wallArea,
@@ -172,7 +196,8 @@ export function calculateEngineering(spec: RoomSpecInput): EngineeringCalculatio
     floorFinish,
     chequerPlateArea,
     skirtingLength,
-    drainCovers
+    drainCovers,
+    validations
   };
 }
 
@@ -525,6 +550,46 @@ export function generateBOM(spec: RoomSpecInput, eng: EngineeringCalculations, e
     };
   });
 }
+
+/**
+ * Standard calculation engine interfaces required by specification:
+ * - calculatePanels()
+ * - calculateHeatLoad()
+ * - calculateEquipment()
+ * - calculateBOM()
+ * - calculateQuotation()
+ */
+export const calculatePanels = calculateEngineering;
+export const calculateEquipment = selectEquipment;
+export const calculateBOM = generateBOM;
+
+export interface QuotationSummary {
+  subtotal: number;
+  vatAmount: number;
+  grandTotal: number;
+  totalCost: number;
+  totalProfit: number;
+  overallMargin: number;
+}
+
+export function calculateQuotation(items: BOMItem[], vatRatePercent: number = 20): QuotationSummary {
+  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  const totalCost = items.reduce((sum, item) => sum + item.cost * item.qty, 0);
+  const totalProfit = subtotal - totalCost;
+  const overallMargin = subtotal > 0 ? parseFloat(((totalProfit / subtotal) * 100).toFixed(1)) : 0;
+  const vatAmount = parseFloat((subtotal * (vatRatePercent / 100)).toFixed(2));
+  const grandTotal = parseFloat((subtotal + vatAmount).toFixed(2));
+
+  return {
+    subtotal: parseFloat(subtotal.toFixed(2)),
+    vatAmount,
+    grandTotal,
+    totalCost: parseFloat(totalCost.toFixed(2)),
+    totalProfit: parseFloat(totalProfit.toFixed(2)),
+    overallMargin
+  };
+}
+
 
 export interface CatalogVariantOption {
   sku: string;

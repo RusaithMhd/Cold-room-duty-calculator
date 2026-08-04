@@ -25,18 +25,24 @@ export async function GET() {
   }
 }
 
+export function clearProductCache() {
+  redisCache.delete('coldco_cached_products').catch(() => {});
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, category, sku, price, currency, hsCode } = body;
+    const { name, category, sku, price, currency, hsCode, imageUrl } = body;
     
     if (!name || !category || !sku || !price) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
     const product = await db.product.create({
-      data: { name, category, sku, price: parseFloat(price), currency, hsCode }
+      data: { name, category, sku, price: parseFloat(price), currency: currency || 'GBP', hsCode, imageUrl: imageUrl || null }
     });
+
+    clearProductCache();
 
     await db.auditLog.create({
       data: {
@@ -60,7 +66,7 @@ export async function PUT(request: Request) {
     }
     
     const body = await request.json();
-    const { name, category, sku, price, currency, hsCode } = body;
+    const { name, category, sku, price, currency, hsCode, imageUrl } = body;
 
     const updated = await db.product.update({
       where: { id },
@@ -71,8 +77,11 @@ export async function PUT(request: Request) {
         price: price ? parseFloat(price) : undefined,
         currency,
         hsCode,
+        imageUrl,
       }
     });
+
+    clearProductCache();
 
     await db.auditLog.create({
       data: {

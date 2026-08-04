@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="16" fill="#F8FAFC"/>
+  <!-- Tube body -->
+  <rect x="36" y="44" width="60" height="40" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3"/>
+  <rect x="42" y="50" width="48" height="28" rx="2" fill="#145E36"/>
+  <text x="66" y="68" fill="#FFFFFF" font-family="sans-serif" font-size="10" font-weight="800" text-anchor="middle">FOOD SAFE</text>
+  <!-- Nozzle tip -->
+  <polygon points="96,56 118,60 118,68 96,72" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <!-- Plunger end -->
+  <rect x="22" y="52" width="14" height="24" rx="2" fill="#64748B"/>
+  <rect x="14" y="60" width="8" height="4" fill="#475569"/>
+</svg>

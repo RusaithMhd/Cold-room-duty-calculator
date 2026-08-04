@@ -16,37 +16,59 @@ model User {
 }
 
 model Product {
-  id            String   @id @default(uuid())
-  odooId        Int?     @unique
+  id            String           @id @default(uuid())
+  odooId        Int?             @unique
   name          String
-  sku           String   @unique
+  sku           String           @unique
   barcode       String?
-  manufacturer  String?
   brand         String?
   model         String?
   description   String?
-  category      String
+  categoryId    String?
+  category      Category?        @relation(fields: [categoryId], references: [id])
   subCategory   String?
-  price         Float
-  cost          Float    @default(0.0)
-  margin        Float    @default(30.0)
-  currency      String   @default("GBP")
   imageUrl      String?
   hsCode        String?
-  stockQty      Int      @default(0)
-  supplier      String?
   datasheetUrl  String?
-  softDelete    Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now()) @updatedAt
+  softDelete    Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @default(now()) @updatedAt
+  variants      ProductVariant[]
+}
+
+model ProductVariant {
+  id              String   @id @default(uuid())
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id])
+  sku             String   @unique
+  name            String
+  description     String?
+  // Technical Specs as JSON - e.g. { capacityKw: 3.5, refrigerant: "R134a", minTemp: -5, maxTemp: 10, airflowM3h: 2100 }
+  technicalSpecs  Json?
+  price           Float
+  cost            Float    @default(0.0)
+  margin          Float    @default(30.0)
+  currency        String   @default("GBP")
+  stockQty        Int      @default(0)
+  supplier        String?
+  imageUrl        String?
+  datasheetUrl    String?
+  isDefault       Boolean  @default(false)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
 }
 
 model Category {
-  id        String   @id @default(uuid())
-  odooId    Int?     @unique
+  id        String    @id @default(uuid())
+  odooId    Int?      @unique
   name      String
-  code      String   @unique
+  code      String    @unique
+  icon      String?
+  sortOrder Int       @default(0)
+  products  Product[]
 }
+
 
 model Country {
   id                String   @id @default(uuid())

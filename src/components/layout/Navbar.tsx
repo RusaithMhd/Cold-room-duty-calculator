@@ -16,15 +16,13 @@ export default function Navbar() {
 
   const isAdmin = currentUser?.role === 'admin';
 
-  // Clean Corporate Navigation Items
+  // Unified Navigation Items
   const navItems = [
-    { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
-    { name: 'Design Studio', href: '/design-wizard', icon: Calculator },
+    { name: 'Duty Calculator', href: '/', icon: Calculator },
+    { name: 'Design Studio', href: '/design-wizard', icon: FolderKanban },
     { name: 'Projects', href: '/projects', icon: FolderKanban },
-    { name: 'Customers', href: '/customers', icon: Users },
     { name: 'Catalog', href: '/catalog', icon: Package },
     { name: 'Quotes', href: '/quotes', icon: FileText },
-    { name: 'Duty Calc', href: '/calculator', icon: Calculator },
     ...(isAdmin ? [{ name: 'Admin', href: '/admin', icon: Shield }] : []),
   ];
 
@@ -58,7 +56,7 @@ export default function Navbar() {
               className="h-7 sm:h-8 lg:h-9 w-auto object-contain"
             />
             <span className="hidden xl:inline-flex text-[10px] font-extrabold uppercase tracking-wider text-[#145E36] bg-[#145E36]/10 border border-[#145E36]/20 px-2 py-0.5 rounded-full whitespace-nowrap">
-              Engine Suite
+              ColdCo Suite
             </span>
           </Link>
           

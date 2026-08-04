@@ -8,9 +8,9 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   const tabs = [
-    { name: 'Home', href: '/', icon: Home },
-    { name: 'Calc', href: '/calculator', icon: Calculator },
-    { name: 'Analytics', href: '/dashboard', icon: BarChart3 },
+    { name: 'Duty Calc', href: '/', icon: Home },
+    { name: 'Design Studio', href: '/design-wizard', icon: Calculator },
+    { name: 'Catalog', href: '/catalog', icon: BarChart3 },
     { name: 'Admin', href: '/admin', icon: Shield },
   ];
 

@@ -121,7 +121,7 @@ export interface Calculation {
   version: number;
   parentReference: string | null;
   userId: string | null;
-  
+
   // Product Details
   productType: string;
   sku: string | null;
@@ -129,7 +129,7 @@ export interface Calculation {
   productValue: number;
   currency: string;
   exchangeRate: number;
-  
+
   // Room Configuration
   dimensions: string | null; // JSON stringified dimensions (length, width, height, panelThickness, doorType, floorType, temperature)
   roomVolume: number | null;
@@ -137,7 +137,7 @@ export interface Calculation {
   panelQty: number | null;
   suggestedCondenser: string | null;
   suggestedEvaporator: string | null;
-  
+
   // Shipping Details
   countryCode: string;
   incoterm: string;
@@ -148,12 +148,12 @@ export interface Calculation {
   clearanceCost: number;
   otherCharges: number;
   transitTime: number | null;
-  
+
   // Calculated HMRC Taxes & Final Cost
   dutyCost: number;
   vatCost: number;
   totalLandedCost: number;
-  
+
   // Metadata & Customer Info
   customerName: string | null;
   customerCompany: string | null;
@@ -166,17 +166,17 @@ export interface Calculation {
   ipAddress: string | null;
   language: string | null;
   pdfUrl: string | null;
-  
+
   // AI Insights
   savingsSuggestions: string | null;
   aiRecommendations: string | null;
   formulaSnapshot: string | null;
-  
+
   // Odoo Sync IDs
   odooLeadId: number | null;
   odooQuotationId: number | null;
   odooPartnerId: number | null;
-  
+
   createdAt: string;
   updatedAt: string;
 }
@@ -273,19 +273,49 @@ const DEFAULT_COUNTRIES: Country[] = [
 ];
 
 const DEFAULT_PRODUCTS: Product[] = [
-  { id: 'p1', odooId: 101, name: 'Standard Cold Room Package (3m x 3m)', category: 'Cold Room', sku: 'CR-3X3-STD', price: 4200, currency: 'GBP', imageUrl: '/images/cold-room.jpg', hsCode: '8418.69.00', stockQty: 12, createdAt: new Date().toISOString() },
-  { id: 'p2', odooId: 102, name: 'Premium Freezer Room Package (4m x 3m)', category: 'Freezer Room', sku: 'FR-4X3-PRM', price: 6500, currency: 'GBP', imageUrl: '/images/freezer-room.jpg', hsCode: '8418.50.00', stockQty: 8, createdAt: new Date().toISOString() },
-  { id: 'p3', odooId: 103, name: 'Cold Room Polyurethane Panels (80mm)', category: 'Cold Room Panels', sku: 'PAN-PU80', price: 45, currency: 'GBP', imageUrl: '/images/panels.jpg', hsCode: '3921.13.10', stockQty: 450, createdAt: new Date().toISOString() },
-  { id: 'p4', odooId: 104, name: 'Heavy Duty Sliding Door', category: 'Sliding Door', sku: 'DR-SL-HD', price: 950, currency: 'GBP', imageUrl: '/images/door.jpg', hsCode: '7308.30.00', stockQty: 15, createdAt: new Date().toISOString() },
-  { id: 'p5', odooId: 105, name: 'Hinged Personnel Door', category: 'Hinged Door', sku: 'DR-HN-PD', price: 600, currency: 'GBP', imageUrl: '/images/door-hinge.jpg', hsCode: '7308.30.00', stockQty: 22, createdAt: new Date().toISOString() },
+  { id: 'prod-p80-2000', odooId: null, name: 'Coldco 80mm PIR Insulated Panel (1000x2000mm)', category: 'Panels', sku: 'PANEL-PIR-80-1000X2000', price: 97, currency: 'GBP', imageUrl: '/Panels.png', hsCode: '3921.13.10', stockQty: 420, createdAt: new Date().toISOString() },
+  { id: 'prod-p80-2500', odooId: null, name: 'Coldco 80mm PIR Insulated Panel (1000x2500mm)', category: 'Panels', sku: 'PANEL-PIR-80-1000X2500', price: 118, currency: 'GBP', imageUrl: '/Panels.png', hsCode: '3921.13.10', stockQty: 350, createdAt: new Date().toISOString() },
+  { id: 'prod-p80-3000', odooId: null, name: 'Coldco 80mm PIR Insulated Panel (1000x3000mm)', category: 'Panels', sku: 'PANEL-PIR-80-1000X3000', price: 138, currency: 'GBP', imageUrl: '/Panels.png', hsCode: '3921.13.10', stockQty: 300, createdAt: new Date().toISOString() },
+  { id: 'prod-dh-std', odooId: null, name: 'Coldco Standard Hinged Cold Room Door', category: 'Doors', sku: 'DOOR-HINGED-STD', price: 980, currency: 'GBP', imageUrl: '/HingedDoors.png', hsCode: '7308.30.00', stockQty: 35, createdAt: new Date().toISOString() },
+  { id: 'prod-ds-htd', odooId: null, name: 'Coldco Heavy-Duty Heated Sliding Freezer Door', category: 'Doors', sku: 'DOOR-SLIDING-HEATED', price: 1450, currency: 'GBP', imageUrl: '/Sliding-Doors.png', hsCode: '7308.30.00', stockQty: 18, createdAt: new Date().toISOString() },
+  { id: 'prod-sh-1245', odooId: null, name: '4 Tiers Heavy Duty Wire Shelving 1200x450xH1800', category: 'Shelving', sku: 'SHELF-4T-1200X450', price: 195, currency: 'GBP', imageUrl: '/Wire-Shelving copy.png', hsCode: '7326.90.98', stockQty: 80, createdAt: new Date().toISOString() },
+  { id: 'prod-mb-c075', odooId: null, name: 'Monoblock Chiller Unit COMBW-075-B1-M (1PH, 9m³)', category: 'Condensing Units', sku: 'COMBW-075-B1-M-1PH', price: 1850, currency: 'GBP', imageUrl: '/Mono-Block.png', hsCode: '8415.90.00', stockQty: 14, createdAt: new Date().toISOString() },
+  { id: 'prod-mb-f150', odooId: null, name: 'Monoblock Freezer Unit COMBW-150-B2-L (1PH, 11m³)', category: 'Condensing Units', sku: 'COMBW-150-B2-L-1PH', price: 2950, currency: 'GBP', imageUrl: '/Mono-Block.png', hsCode: '8415.90.00', stockQty: 8, createdAt: new Date().toISOString() },
+  { id: 'prod-ev-2f', odooId: null, name: 'Coldco 2-Fan High-Efficiency Evaporator Unit', category: 'Evaporators', sku: 'EVAP-2F-MED', price: 1150, currency: 'GBP', imageUrl: '/Evaporators_2F.png_202608031556.jpeg', hsCode: '8418.99.10', stockQty: 20, createdAt: new Date().toISOString() },
+  { id: 'prod-ctrl-dixell', odooId: null, name: 'Dixell XR60CX Dual Sensor Digital Controller', category: 'Controllers', sku: 'CC-CTRL-DIXELL-PRIME', price: 240, currency: 'GBP', imageUrl: '/Controller.png', hsCode: '9032.10.00', stockQty: 85, createdAt: new Date().toISOString() },
+  { id: 'prod-acc-pipe', odooId: null, name: 'Insulated Copper Refrigeration Pipe (5/8" & 3/8")', category: 'Accessories', sku: 'COPPER-PIPE-SET', price: 18.5, currency: 'GBP', imageUrl: '/Piping.png', hsCode: '7411.10.10', stockQty: 500, createdAt: new Date().toISOString() },
+  { id: 'prod-acc-sealant', odooId: null, name: 'Food-Grade Anti-Fungal Silicone Sealant', category: 'Accessories', sku: 'SEALANT-SILICONE-FOOD', price: 6.8, currency: 'GBP', imageUrl: '/Sealants.png', hsCode: '3214.10.10', stockQty: 600, createdAt: new Date().toISOString() },
+  { id: 'prod-acc-light', odooId: null, name: 'IP65 Waterproof Sub-Zero LED Batten Light', category: 'Accessories', sku: 'LIGHT-LED-IP65-COLD', price: 65, currency: 'GBP', imageUrl: '/Lighting.png', hsCode: '9405.11.00', stockQty: 140, createdAt: new Date().toISOString() },
+
+  { id: 'prod-apex-cocur-0050-b1-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 0.50HP (1PH)', category: 'Condensing Units', sku: 'COCUR-0050-B1-M-1PH', price: 1450, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocur-0067-b1-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 0.67HP (1PH)', category: 'Condensing Units', sku: 'COCUR-0067-B1-M-1PH', price: 1580, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocur-0100-b1-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 1.00HP (1PH)', category: 'Condensing Units', sku: 'COCUR-0100-B1-M-1PH', price: 1750, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocur-0113-b1-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 1.13HP (1PH)', category: 'Condensing Units', sku: 'COCUR-0113-B1-M-1PH', price: 1890, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocur-0150-b1-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 1.50HP (1PH)', category: 'Condensing Units', sku: 'COCUR-0150-B1-M-1PH', price: 2050, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0200-b2-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 2.00HP (1PH)', category: 'Condensing Units', sku: 'COCUS-0200-B2-M-1PH', price: 2250, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0250-b2-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 2.50HP (1PH)', category: 'Condensing Units', sku: 'COCUS-0250-B2-M-1PH', price: 2480, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0300-b2-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 3.00HP (1PH)', category: 'Condensing Units', sku: 'COCUS-0300-B2-M-1PH', price: 2850, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0350-b2-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 3.50HP (1PH)', category: 'Condensing Units', sku: 'COCUS-0350-B2-M-1PH', price: 3150, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0400-b3-m-1ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 4.00HP (1PH)', category: 'Condensing Units', sku: 'COCUS-0400-B3-M-1PH', price: 3450, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0200-b2-m-3ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 2.00HP (3PH)', category: 'Condensing Units', sku: 'COCUS-0200-B2-M-3PH', price: 2350, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0250-b2-m-3ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 2.50HP (3PH)', category: 'Condensing Units', sku: 'COCUS-0250-B2-M-3PH', price: 2600, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0300-b2-m-3ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 3.00HP (3PH)', category: 'Condensing Units', sku: 'COCUS-0300-B2-M-3PH', price: 3150, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0350-b2-m-3ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 3.50HP (3PH)', category: 'Condensing Units', sku: 'COCUS-0350-B2-M-3PH', price: 3380, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0400-b3-m-3ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 4.00HP (3PH)', category: 'Condensing Units', sku: 'COCUS-0400-B3-M-3PH', price: 3650, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0500-b3-m-3ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 5.00HP (3PH)', category: 'Condensing Units', sku: 'COCUS-0500-B3-M-3PH', price: 4250, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
+  { id: 'prod-apex-cocus-0600-b3-m-3ph', odooId: null, name: 'ColdCo Apex Medium Back Pressure Unit 6.00HP (3PH)', category: 'Condensing Units', sku: 'COCUS-0600-B3-M-3PH', price: 4850, currency: 'GBP', imageUrl: '/Apex-Condensing-unit.png', hsCode: '8415.90.00', stockQty: 10, createdAt: new Date().toISOString() },
 ];
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'cat1', odooId: 201, name: 'Cold Rooms', code: 'COLD_ROOMS' },
-  { id: 'cat2', odooId: 202, name: 'Freezer Rooms', code: 'FREEZER_ROOMS' },
-  { id: 'cat3', odooId: 203, name: 'Panels', code: 'PANELS' },
-  { id: 'cat4', odooId: 204, name: 'Refrigeration Doors', code: 'DOORS' },
-  { id: 'cat5', odooId: 205, name: 'Equipment Parts', code: 'EQUIPMENT' },
+  { id: '1', odooId: 201, name: 'Cold Rooms', code: 'COLD_ROOMS' },
+  { id: '2', odooId: 202, name: 'Freezer Rooms', code: 'FREEZER_ROOMS' },
+  { id: '3', odooId: 203, name: 'Panels', code: 'PANELS' },
+  { id: '4', odooId: 204, name: 'Doors', code: 'DOORS' },
+  { id: '5', odooId: 205, name: 'Condensing Units', code: 'CONDENSING_UNITS' },
+  { id: '6', odooId: 206, name: 'Evaporators', code: 'EVAPORATORS' },
+  { id: '7', odooId: 207, name: 'Shelving', code: 'SHELVING' },
+  { id: '8', odooId: 208, name: 'Controllers', code: 'CONTROLLERS' },
+  { id: '9', odooId: 209, name: 'Accessories', code: 'ACCESSORIES' },
 ];
 
 const DEFAULT_CURRENCIES: Currency[] = [
@@ -449,7 +479,7 @@ export const db = {
       return { id: where.id };
     },
   },
-  
+
   product: {
     findMany: async () => {
       if (prisma) return prisma.product.findMany() as any;
@@ -501,11 +531,15 @@ export const db = {
       return { id: where.id };
     },
   },
-  
+
   category: {
     findMany: async () => {
-      if (prisma) return prisma.category.findMany() as any;
       const data = readDB();
+      // Ensure clean numeric categories 1 through 9
+      if (!data.categories || data.categories.length === 0 || data.categories.some(c => c.id.includes('cat') || c.id.length > 5)) {
+        data.categories = DEFAULT_CATEGORIES;
+        writeDB(data);
+      }
       return data.categories;
     },
     create: async ({ data }: { data: any }) => {
@@ -539,7 +573,7 @@ export const db = {
       return { id: where.id };
     },
   },
-  
+
   country: {
     findMany: async () => {
       if (prisma) return prisma.country.findMany() as any;
@@ -585,7 +619,7 @@ export const db = {
       return { id: where.id };
     },
   },
-  
+
   currency: {
     findMany: async () => {
       if (prisma) return prisma.currency.findMany() as any;
@@ -603,7 +637,7 @@ export const db = {
       return curr || null;
     },
   },
-  
+
   customer: {
     findMany: async () => {
       if (prisma) return prisma.customer.findMany() as any;
@@ -649,7 +683,7 @@ export const db = {
       return { id: where.id };
     },
   },
-  
+
   quote: {
     findMany: async (args?: any) => {
       if (prisma) return prisma.quote.findMany(args) as any;
@@ -689,7 +723,7 @@ export const db = {
       return { id: where.id };
     }
   },
-  
+
   quoteItem: {
     create: async ({ data }: { data: any }) => {
       if (prisma) return prisma.quoteItem.create({ data }) as any;
@@ -706,7 +740,7 @@ export const db = {
       return newItem;
     },
   },
-  
+
   syncLog: {
     findMany: async () => {
       if (prisma) return prisma.syncLog.findMany({ orderBy: { createdAt: 'desc' } }) as any;
@@ -729,7 +763,7 @@ export const db = {
       return newLog;
     },
   },
-  
+
   auditLog: {
     findMany: async () => {
       if (prisma) return prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' } }) as any;
@@ -750,7 +784,7 @@ export const db = {
       return newLog;
     },
   },
-  
+
   queueJob: {
     findMany: async () => {
       if (prisma) return prisma.queueJob.findMany() as any;
@@ -786,7 +820,7 @@ export const db = {
       return job || null;
     },
   },
-  
+
   calculation: {
     findMany: async () => {
       if (prisma) return prisma.calculation.findMany({ orderBy: { createdAt: 'desc' } }) as any;
@@ -810,12 +844,12 @@ export const db = {
     },
     create: async ({ data }: { data: any }) => {
       if (prisma) return prisma.calculation.create({ data }) as any;
-      
+
       const dbData = readDB();
       let reference = data.reference;
       let version = data.version || 1;
       let parentReference = data.parentReference || null;
-      
+
       // If version logic is needed but no reference is provided
       if (!reference) {
         // Generate new CAL identifier
@@ -830,7 +864,7 @@ export const db = {
           parentReference = reference;
         }
       }
-      
+
       const newCalc: Calculation = {
         id: uuid(),
         reference,
@@ -838,21 +872,21 @@ export const db = {
         version,
         parentReference,
         userId: data.userId || null,
-        
+
         productType: data.productType,
         sku: data.sku || null,
         hsCode: data.hsCode || null,
         productValue: Number(data.productValue || 0),
         currency: data.currency || 'GBP',
         exchangeRate: Number(data.exchangeRate || 1.0),
-        
+
         dimensions: data.dimensions ? (typeof data.dimensions === 'string' ? data.dimensions : JSON.stringify(data.dimensions)) : null,
         roomVolume: data.roomVolume ? Number(data.roomVolume) : null,
         coolingCapacity: data.coolingCapacity ? Number(data.coolingCapacity) : null,
         panelQty: data.panelQty ? Number(data.panelQty) : null,
         suggestedCondenser: data.suggestedCondenser || null,
         suggestedEvaporator: data.suggestedEvaporator || null,
-        
+
         countryCode: data.countryCode,
         incoterm: data.incoterm,
         shippingMode: data.shippingMode,
@@ -862,11 +896,11 @@ export const db = {
         clearanceCost: Number(data.clearanceCost || 0),
         otherCharges: Number(data.otherCharges || 0),
         transitTime: data.transitTime ? Number(data.transitTime) : null,
-        
+
         dutyCost: Number(data.dutyCost || 0),
         vatCost: Number(data.vatCost || 0),
         totalLandedCost: Number(data.totalLandedCost || 0),
-        
+
         customerName: data.customerName || null,
         customerCompany: data.customerCompany || null,
         customerEmail: data.customerEmail || null,
@@ -878,19 +912,19 @@ export const db = {
         ipAddress: data.ipAddress || null,
         language: data.language || null,
         pdfUrl: data.pdfUrl || null,
-        
+
         savingsSuggestions: data.savingsSuggestions || null,
         aiRecommendations: data.aiRecommendations || null,
         formulaSnapshot: data.formulaSnapshot || null,
-        
+
         odooLeadId: data.odooLeadId || null,
         odooQuotationId: data.odooQuotationId || null,
         odooPartnerId: data.odooPartnerId || null,
-        
+
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      
+
       dbData.calculations.push(newCalc);
       writeDB(dbData);
       return newCalc;

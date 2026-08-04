@@ -169,8 +169,9 @@ const CalculationPDFDocument: React.FC<CalculationPDFProps> = ({ calc }) => {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            <Text style={styles.logo}>Coldco Group</Text>
-            <Text style={styles.logoSubtitle}>Commercial Refrigeration & Landed Cost Estimator</Text>
+            <Text style={styles.logo}>ColdCo Group Ltd</Text>
+            <Text style={styles.logoSubtitle}>Unit 10, Woodhouse Mill Ind. Est., Retford Rd, Sheffield, S13 9WH</Text>
+            <Text style={{ fontSize: 7, color: '#065F46', marginTop: 2 }}>Tel: +44 114 470 1242 • Email: info@coldco.com • Web: coldco.com</Text>
           </View>
           <View style={styles.docTitleContainer}>
             <Text style={styles.docTitle}>Landed Cost Estimate</Text>
@@ -289,7 +290,7 @@ const CalculationPDFDocument: React.FC<CalculationPDFProps> = ({ calc }) => {
 
         {/* Footer */}
         <Text style={styles.footer}>
-          Coldco Group Ltd • Landed Cost Estimator Engine • Report Reference: {calc.reference}_v{calc.version} • Strictly Confidential
+          Coldco Group Ltd • Unit 10, Woodhouse Mill Industrial Estate, Retford Road, Sheffield, S13 9WH • Confidential Report: {calc.reference}_v{calc.version}
         </Text>
       </Page>
     </Document>
