@@ -2,19 +2,11 @@
   "users": [
     {
       "id": "u1",
-      "email": "admin@coldco.com",
-      "password": "admin",
+      "email": "social@coldco.com",
+      "password": "ColdCo@7253",
       "name": "ColdCo Admin",
       "role": "admin",
-      "createdAt": "2026-07-30T15:16:44.103Z"
-    },
-    {
-      "id": "gi9jw1h1g7h1vtsvryhv2e",
-      "email": "rusa.rock72@gmail.com",
-      "password": "rusaith123",
-      "name": "Rusaith",
-      "role": "sales",
-      "createdAt": "2026-07-30T15:17:01.425Z"
+      "createdAt": "2026-08-04T09:58:59.313Z"
     }
   ],
   "products": [

@@ -112,12 +112,9 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-slate-200 text-center">
-              <p className="text-xs text-slate-600 leading-relaxed">
-                <span className="font-bold text-slate-900 block mb-1">Demo Credentials:</span>
-                Admin: <code className="bg-slate-100 text-[#145E36] font-bold px-1.5 py-0.5 rounded border border-slate-200">admin@coldco.com</code> / <code className="bg-slate-100 font-mono px-1.5 py-0.5 rounded border border-slate-200">admin</code>
-                <br />
-                Sales: <code className="bg-slate-100 text-[#145E36] font-bold px-1.5 py-0.5 rounded border border-slate-200">rusa.rock72@gmail.com</code> / <code className="bg-slate-100 font-mono px-1.5 py-0.5 rounded border border-slate-200">rusaith123</code>
+            <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+              <p className="text-[11px] text-slate-500 font-medium">
+                🔒 Protected System • Authorized ColdCo Personnel Only
               </p>
             </div>
           </div>

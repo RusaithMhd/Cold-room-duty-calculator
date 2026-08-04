@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (action === 'clear_logs') {
       // Create a clean set of audit logs
       const dbData = {
-        users: [{ id: 'u1', email: 'admin@coldco.com', password: 'admin', name: 'Coldco Group Admin', role: 'admin', createdAt: new Date().toISOString() }],
+        users: [{ id: 'u1', email: 'social@coldco.com', password: 'ColdCo@7253', name: 'ColdCo Admin', role: 'admin', createdAt: new Date().toISOString() }],
         products: await db.product.findMany(),
         countries: await db.country.findMany(),
         calculations: await db.calculation.findMany(),

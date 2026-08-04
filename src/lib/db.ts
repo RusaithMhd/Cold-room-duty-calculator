@@ -390,7 +390,7 @@ function readDB(): DatabaseSchema {
     }
     if (!fs.existsSync(DB_FILE)) {
       const initial: DatabaseSchema = {
-        users: [{ id: 'u1', email: 'admin@coldco.com', password: 'admin', name: 'Coldco Group Admin', role: 'admin', createdAt: new Date().toISOString() }],
+        users: [{ id: 'u1', email: 'social@coldco.com', password: 'ColdCo@7253', name: 'ColdCo Admin', role: 'admin', createdAt: new Date().toISOString() }],
         products: DEFAULT_PRODUCTS,
         categories: DEFAULT_CATEGORIES,
         countries: DEFAULT_COUNTRIES,
@@ -408,6 +408,21 @@ function readDB(): DatabaseSchema {
     }
     const data = fs.readFileSync(DB_FILE, 'utf-8');
     const parsed = JSON.parse(data);
+
+    // Auto-update / reset admin credentials to production values
+    if (parsed.users && Array.isArray(parsed.users)) {
+      parsed.users = parsed.users.filter((u: any) => u.email !== 'rusa.rock72@gmail.com');
+      const adminIdx = parsed.users.findIndex((u: any) => u.role === 'admin' || u.email === 'admin@coldco.com' || u.email === 'social@coldco.com');
+      if (adminIdx !== -1) {
+        parsed.users[adminIdx].email = 'social@coldco.com';
+        parsed.users[adminIdx].password = 'ColdCo@7253';
+        parsed.users[adminIdx].name = 'ColdCo Admin';
+      } else {
+        parsed.users.push({ id: 'u1', email: 'social@coldco.com', password: 'ColdCo@7253', name: 'ColdCo Admin', role: 'admin', createdAt: new Date().toISOString() });
+      }
+    } else {
+      parsed.users = [{ id: 'u1', email: 'social@coldco.com', password: 'ColdCo@7253', name: 'ColdCo Admin', role: 'admin', createdAt: new Date().toISOString() }];
+    }
 
     if (!parsed.categories) parsed.categories = DEFAULT_CATEGORIES;
     if (!parsed.currencies) parsed.currencies = DEFAULT_CURRENCIES;
