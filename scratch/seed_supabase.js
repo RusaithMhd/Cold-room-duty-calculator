@@ -1,21 +1,24 @@
-const { PrismaClient } = require('@prisma/client');
 const fs = require('fs');
 const path = require('path');
 
-// Ensure DATABASE_URL is available
-let dbUrl = process.env.DATABASE_URL;
-if (!dbUrl) {
-  const envPath = path.resolve(__dirname, '../.env.local');
-  if (fs.existsSync(envPath)) {
-    const envContent = fs.readFileSync(envPath, 'utf-8');
-    const match = envContent.match(/DATABASE_URL=["']?([^"'\r\n]+)["']?/);
-    if (match) dbUrl = match[1];
+// Set process.env.DATABASE_URL BEFORE instantiating PrismaClient
+if (!process.env.DATABASE_URL) {
+  const envFiles = ['.env.local', '.env'];
+  for (const f of envFiles) {
+    const filePath = path.resolve(__dirname, '../', f);
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, 'utf-8');
+      const match = content.match(/DATABASE_URL=["']?([^"'\r\n]+)["']?/);
+      if (match && match[1]) {
+        process.env.DATABASE_URL = match[1];
+        break;
+      }
+    }
   }
 }
 
-const prisma = new PrismaClient({
-  datasourceUrl: dbUrl
-});
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
 
 async function main() {
   console.log('Seeding Supabase PostgreSQL database...');
