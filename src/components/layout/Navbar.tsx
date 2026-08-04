@@ -51,7 +51,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3 lg:gap-5 xl:gap-6 min-w-0">
           <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-90 shrink-0">
             <img 
-              src="/Coldco Logo.png" 
+              src="/Coldco-Logo.png" 
               alt="ColdCo Logo" 
               className="h-7 sm:h-8 lg:h-9 w-auto object-contain"
             />

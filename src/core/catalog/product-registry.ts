@@ -229,7 +229,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
   {
     sku: 'SHELF-4T-900X450',
@@ -242,7 +242,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
   {
     sku: 'SHELF-4T-1200X350',
@@ -255,7 +255,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
   {
     sku: 'SHELF-4T-1200X450',
@@ -268,7 +268,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
   {
     sku: 'SHELF-4T-1500X350',
@@ -281,7 +281,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
   {
     sku: 'SHELF-4T-1500X450',
@@ -294,7 +294,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
   {
     sku: 'SHELF-4T-1800X350',
@@ -307,7 +307,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
   {
     sku: 'SHELF-4T-1800X450',
@@ -320,7 +320,7 @@ export const MASTER_PRODUCT_CATALOG: CatalogProduct[] = [
     unit: 'unit',
     spec: 'Galvanized Steel • 4-Tier Free-Standing • 10cm Groove Height Marking',
     stockStatus: 'In Stock',
-    imageUrl: '/Wire-Shelving copy.png'
+    imageUrl: '/Wire-Shelving.png'
   },
 
   // 4. MONOBLOCK CONDENSING UNITS (+2°C & -20°C) - COLDCO CATALOGUE PAGE 9

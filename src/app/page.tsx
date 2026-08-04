@@ -669,7 +669,7 @@ export default function ThreePanelEngineeringWorkspace() {
           <div className="bg-white border border-slate-200 p-5 sm:p-8 rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto space-y-5 sm:space-y-6 shadow-2xl">
             <div className="flex justify-between items-start border-b border-slate-200 pb-4">
               <div className="flex items-center gap-3">
-                <img src="/Coldco Logo.png" alt="ColdCo Logo" className="h-10 w-auto object-contain shrink-0" />
+                <img src="/Coldco-Logo.png" alt="ColdCo Logo" className="h-10 w-auto object-contain shrink-0" />
                 <div>
                   <h2 className="text-lg sm:text-xl font-black text-[#145E36] tracking-tight">ColdCo Group Ltd</h2>
                   <p className="text-[11px] font-semibold text-slate-700">Unit 10, Woodhouse Mill Industrial Estate, Retford Road, Sheffield, S13 9WH</p>

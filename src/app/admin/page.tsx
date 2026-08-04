@@ -14,7 +14,7 @@ const PRESET_PRODUCT_IMAGES = [
   { label: 'Copper Piping', url: '/Piping.png' },
   { label: 'Silicone Sealant', url: '/Sealants.png' },
   { label: 'LED Light', url: '/Lighting.png' },
-  { label: 'Wire Shelving', url: '/Wire-Shelving copy.png' },
+  { label: 'Wire Shelving', url: '/Wire-Shelving.png' },
 ];
 import Navbar from '@/components/layout/Navbar';
 import Button from '@/components/ui/Button';

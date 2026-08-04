@@ -1,7 +1,7 @@
 export const COMPANY_INFO = {
   name: 'ColdCo Group Ltd',
   shortName: 'ColdCo',
-  logoUrl: '/Coldco Logo.png',
+  logoUrl: '/Coldco-Logo.png',
   tagline: 'Commercial Refrigeration & Engineering Suite',
   address: {
     unit: 'Unit 10',

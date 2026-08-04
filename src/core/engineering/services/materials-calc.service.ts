@@ -34,7 +34,7 @@ export function getProductImage(sku?: string, category?: string): string {
     if (s.includes('sliding') || s.includes('freez') || s.includes('heated')) return '/Sliding-Doors.png';
     return '/HingedDoors.png';
   }
-  if (cat.includes('shelv') || s.includes('shelv') || s.includes('wire')) return '/Wire-Shelving copy.png';
+  if (cat.includes('shelv') || s.includes('shelv') || s.includes('wire')) return '/Wire-Shelving.png';
   if (cat.includes('evap') || s.includes('evap') || s.includes('cooler')) {
     if (s.includes('1f') || s.includes('1-fan') || s.includes('small') || s.includes('slim')) return '/Evaporators_1F.png_202608031557.jpeg';
     if (s.includes('3f') || s.includes('3-fan') || s.includes('heavy')) return '/Evaporators_3F.png_202608031556.jpeg';
