@@ -1,14 +1,25 @@
 import fs from 'fs';
 import path from 'path';
 
-// Safely load PrismaClient if generated
+// Safely load PrismaClient + pg adapter if available
 let PrismaClientClass: any = null;
+let PrismaPgAdapter: any = null;
+let PgPool: any = null;
 try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const prismaModule = require('@prisma/client');
   PrismaClientClass = prismaModule.PrismaClient || null;
 } catch {
   PrismaClientClass = null;
+}
+try {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  PrismaPgAdapter = require('@prisma/adapter-pg').PrismaPg;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  PgPool = require('pg').Pool;
+} catch {
+  PrismaPgAdapter = null;
+  PgPool = null;
 }
 
 const DB_FILE = path.join(process.cwd(), 'prisma', 'dev.json');
@@ -253,13 +264,21 @@ const isValidDbUrl =
 
 if (isValidDbUrl && PrismaClientClass) {
   try {
-    prisma = new PrismaClientClass();
-    console.log('Prisma Client connected to PostgreSQL database.');
+    if (PrismaPgAdapter && PgPool) {
+      // v7+ requires a driver adapter for direct PostgreSQL connections
+      const pool = new PgPool({ connectionString: dbUrl });
+      const adapter = new PrismaPgAdapter(pool);
+      prisma = new PrismaClientClass({ adapter });
+    } else {
+      prisma = new PrismaClientClass();
+    }
+    console.log('Prisma Client connected to PostgreSQL (Supabase).');
   } catch (e: any) {
+    console.error('Prisma connection failed, falling back to JSON DB:', e?.message);
     prisma = null;
   }
 } else {
-  console.log('Prisma running in mock file DB mode (DATABASE_URL missing or placeholder)');
+  console.log('Prisma running in JSON file DB mode (DATABASE_URL not set).');
 }
 
 // Fallback JSON-based mock DB logic
