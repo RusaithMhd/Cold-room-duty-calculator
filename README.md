@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ColdCo Landed Cost & Duty Calculator
 
-## Getting Started
+A business calculation application for estimating landed cost and duty, with a modern web interface and ERP integration architecture.
 
-First, run the development server:
+> The established repository name is `Cold-room-duty-calculator`; the deployment guide uses the product name “ColdCo UK Landed Cost & Duty Calculator.” Confirm the final public product name before promotional use.
+
+## Technology
+
+| Layer | Stack |
+| --- | --- |
+| Application | Next.js 16, React 19, TypeScript |
+| UI and forms | Tailwind CSS 4, React Hook Form, Zod |
+| Data | Prisma, PostgreSQL |
+| Authentication | NextAuth |
+| Integrations | Redis, Odoo service layer |
+| Reporting | Recharts, React PDF |
+
+The project separates UI routes and components from calculation/business logic and integration services. Deployment infrastructure is documented in [DEPLOYMENT.md](DEPLOYMENT.md), including optional hosting, managed PostgreSQL and integration configuration.
+
+## Local development
+
+Use a supported Node.js release meeting Next.js 16 and Prisma 7 requirements (do not use Node 18). Use an isolated database for development and testing. Review the Prisma schema and configuration before initializing a new database.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Configure `DATABASE_URL` and other environment values described in [DEPLOYMENT.md](DEPLOYMENT.md). Set private database and Odoo credentials on the server only. Do not commit actual environment files or customer/business data.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For a disposable development database only, review `npm run db:push` and the seed script before using them; do not apply a schema push to existing production data without a reviewed migration and backup.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Purpose |
+| --- | --- |
+| `npm run lint` | ESLint |
+| `npm run build` | Generate Prisma client and build Next.js |
+| `npm run start` | Serve the production build |
 
-## Learn More
+## Deployment and validation
 
-To learn more about Next.js, take a look at the following resources:
+The deployment runbook contains proposed infrastructure and deployment steps. It is not evidence that the application is currently deployed or that all performance promises have been verified.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [ ] Validate formula assumptions, units, rounding and representative scenarios with a qualified business owner.
+- [ ] Verify auth, access control and Odoo/Redis integration using test services.
+- [ ] Confirm report generation, error states and small-screen form usage.
+- [ ] Review tracked `dev.db` and scratch artifacts to ensure only intentionally shareable data is retained.
+- [ ] Verify a clean production build, update the deployment runbook's runtime requirements, and add a current demo URL.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Development status: repository structure and scripts are documented here. A clean build, full workflow test, accessibility audit and production deployment verification are still required.
